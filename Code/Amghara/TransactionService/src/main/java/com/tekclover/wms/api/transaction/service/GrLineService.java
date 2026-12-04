@@ -1,6 +1,7 @@
 package com.tekclover.wms.api.transaction.service;
 
 import java.lang.reflect.InvocationTargetException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -13,10 +14,15 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import javax.persistence.EntityNotFoundException;
+import javax.persistence.PessimisticLockException;
 import javax.validation.Valid;
 
+import org.hibernate.QueryTimeoutException;
+import org.hibernate.exception.LockTimeoutException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DeadlockLoserDataAccessException;
 import org.springframework.expression.ParseException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -1798,19 +1804,69 @@ public class GrLineService extends BaseService {
                 grLineV2Repository.updateGrLineStatusV2(createdGRLine.getCompanyCode(), createdGRLine.getPlantId(), createdGRLine.getLanguageId(), createdGRLine.getWarehouseId(), createdGRLine.getPreInboundNo(),
                         createdGRLine.getCreatedOn(), createdGRLine.getLineNo(), createdGRLine.getItemCode(), 10L);
                 log.info("GrLine status 10 updated..! ");   
+            } catch (CannotAcquireLockException |
+                     DeadlockLoserDataAccessException |
+                     PessimisticLockException |
+                     LockTimeoutException |
+                     QueryTimeoutException e) {
+                log.error("DATABASE LOCK EXCEPTION --> RefDoc: {}, Line: {}, Item: {}",
+                        refDocNumber, createdGRLine.getLineNo(), createdGRLine.getItemCode(), e);
+
+                // putaway header create failed - changing flag to 100
+                grLineV2Repository.updateGrLineStatusV2(createdGRLine.getCompanyCode(),
+                        createdGRLine.getPlantId(), createdGRLine.getLanguageId(),
+                        createdGRLine.getWarehouseId(), createdGRLine.getPreInboundNo(),
+                        createdGRLine.getCreatedOn(), createdGRLine.getLineNo(), createdGRLine.getItemCode(),
+                        9L);
+                sendMail(companyCode, plantId, languageId, warehouseId, refDocNumber,
+                        getInboundOrderTypeTable(inboundOrderTypeId), e.toString());
             } catch (Exception e) {
-            	e.printStackTrace();
-            	log.info("GrLine status 100 updated - putaway header create - failed..! ");
-                log.error("Exception occurred while create putaway header " + e.toString());
-                
-            	//putaway header create failed - changing flag to 100
-                grLineV2Repository.updateGrLineStatusV2(createdGRLine.getCompanyCode(), createdGRLine.getPlantId(), createdGRLine.getLanguageId(), createdGRLine.getWarehouseId(), createdGRLine.getPreInboundNo(),
-                        createdGRLine.getCreatedOn(), createdGRLine.getLineNo(), createdGRLine.getItemCode(), 100L);
-                sendMail(companyCode, plantId, languageId, warehouseId, refDocNumber, getInboundOrderTypeTable(inboundOrderTypeId), e.toString());
+                e.printStackTrace();
+                log.error("PUTAWAY HEADER CREATION FAILED --> RefDoc: {}, PreInboundNo: {}, LineNo: {}, ItemCode: {}",
+                        refDocNumber, createdGRLine.getPreInboundNo(), createdGRLine.getLineNo(), createdGRLine.getItemCode(), e);
+
+                boolean databaseTimeout = isDatabaseTimeout(e);
+
+                Long failureStatus = databaseTimeout ? 9L : 100L;
+
+                grLineV2Repository.updateGrLineStatusV2(
+                        companyCode, plantId, languageId, warehouseId,
+                        createdGRLine.getPreInboundNo(), createdGRLine.getCreatedOn(),
+                        createdGRLine.getLineNo(), createdGRLine.getItemCode(), failureStatus);
+
+//						// putaway header create failed - changing flag to 100
+//						grLineV2Repository.updateGrLineStatusV2(lineV2.getCompanyCode(),
+//								lineV2.getPlantId(), lineV2.getLanguageId(),
+//								lineV2.getWarehouseId(), lineV2.getPreInboundNo(),
+//								lineV2.getCreatedOn(), lineV2.getLineNo(), lineV2.getItemCode(),
+//								100L);
+
+                log.warn("FAILED STATUS UPDATE --> updatedRows: {}, RefDoc: {}, LineNo: {}, ItemCode: {}, NewStatus: 0",
+                        createdGRLine, refDocNumber, createdGRLine.getLineNo(), createdGRLine.getItemCode());
+
+                sendMail(companyCode, plantId, languageId, warehouseId, refDocNumber,
+                        getInboundOrderTypeTable(inboundOrderTypeId), e.toString());
             }
         }
     }
 
+
+    private boolean isDatabaseTimeout(Throwable e) {
+
+        while (e != null) {
+            if (e instanceof SQLException) {
+                SQLException sqlException = (SQLException) e;
+                String sqlState = sqlException.getSQLState();
+                if ("08S01".equals(sqlState)
+                        || "HYT00".equals(sqlState)
+                        || "HYT01".equals(sqlState)) {
+                    return true;
+                }
+            }
+            e = e.getCause();
+        }
+        return false;
+    }
 
     /**
      * @param createdGRLine
