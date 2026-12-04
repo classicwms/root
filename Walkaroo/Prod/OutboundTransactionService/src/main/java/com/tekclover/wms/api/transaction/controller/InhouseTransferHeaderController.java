@@ -155,4 +155,21 @@ public class InhouseTransferHeaderController {
 			DataBaseContextHolder.clear();
 		}
 	}
+
+	//------New-Mobile---
+	@ApiOperation(response = NewAddInhouseTransferHeader.class, value = "InHouseTransfer Upload New") // label for swagger
+	@PostMapping("/v2/new/upload")
+	public ResponseEntity<?> postInHouseTransferNewUpload(@Valid @RequestBody NewAddInhouseTransferHeader newInHouseTransferHeader, @RequestParam String loginUserID)
+			throws IllegalAccessException, InvocationTargetException, ParseException {
+		try {
+			String currentDB = baseService.getDataBase(newInHouseTransferHeader.getPlantId(),newInHouseTransferHeader.getWarehouseId());
+			DataBaseContextHolder.clear();
+			DataBaseContextHolder.setCurrentDb(currentDB);
+			log.info("Current DB " + currentDB);
+			InhouseTransferHeaderEntity transferHeader = inHouseTransferHeaderService.postInhouseTransferInMobile(newInHouseTransferHeader, loginUserID);
+			return new ResponseEntity<>(transferHeader,HttpStatus.OK);
+		} finally {
+			DataBaseContextHolder.clear();
+		}
+	}
 }

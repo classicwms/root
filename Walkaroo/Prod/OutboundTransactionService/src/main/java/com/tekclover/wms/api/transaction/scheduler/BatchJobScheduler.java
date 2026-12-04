@@ -54,7 +54,8 @@ public class BatchJobScheduler {
         CompletableFuture<WarehouseApiResponse> outboundOrderV13 = scheduleAsyncService.processOutboundOrderV13();
         //BDG
         CompletableFuture<WarehouseApiResponse> outboundOrderV14 = scheduleAsyncService.processOutboundOrderV14();
-
+        //PUNE
+        CompletableFuture<WarehouseApiResponse> outboundOrderV15 = scheduleAsyncService.processOutboundOrderV15();
     }
 
 
@@ -89,7 +90,8 @@ public class BatchJobScheduler {
         scheduleAsyncService.processDeliveryConfirmationV13();
         //BDG
         scheduleAsyncService.processDeliveryConfirmationV14();
-
+        //PUNE
+        scheduleAsyncService.processDeliveryConfirmationV15();
     }
 
 }

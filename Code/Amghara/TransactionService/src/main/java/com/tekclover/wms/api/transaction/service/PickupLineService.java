@@ -1667,6 +1667,7 @@ public class PickupLineService extends BaseService {
     }
 
 
+
     public List<AddPickupLine> createPickupLineInKafka(List<AddPickupLine> newPickupLines, String loginUserID) {
 
         List<AddPickupLine> createdPickupLineList = new ArrayList<>();

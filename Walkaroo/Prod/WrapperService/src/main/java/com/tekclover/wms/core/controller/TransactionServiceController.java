@@ -4717,4 +4717,15 @@ public class TransactionServiceController {
         SAPResponse[] sapResponse = inboundTransactionService.stagingLinePostToSAP(stagingLine, loginUserID, authToken);
         return new ResponseEntity<>(sapResponse, HttpStatus.OK);
     }
+
+    //===========New Mobile InhouseTransferHeader============================================
+    @ApiOperation(response = NewAddInhouseTransferHeader.class, value = "Create InHouseTransfer Upload")// label for swagger
+    @PostMapping("/inhousetransfer/v2/upload")
+    public ResponseEntity<?> postInHouseTransferUpload(@RequestParam String companyCodeId, @RequestParam String plantId,
+                                                       @RequestParam String languageID, @RequestParam String warehouseId,
+                                                       @RequestParam String loginUserID, @RequestParam("file") MultipartFile file, @RequestParam String authToken) throws Exception {
+        Map<String, String> response=null;
+        response = fileStorageService.processInHouseTransfer(companyCodeId,plantId,languageID,warehouseId,loginUserID,file, authToken);
+        return new ResponseEntity<>(response,HttpStatus.OK);
+    }
 }

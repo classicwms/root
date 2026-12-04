@@ -129,7 +129,7 @@ public class BaseService {
 			return "CCL";
 		} else if (plantId.equalsIgnoreCase("1205")) {
 			return "HYD";
-		}  else if (plantId.equalsIgnoreCase("1322")) {
+		}  else if (plantId.equalsIgnoreCase("1325")) {
 			return "AHM";
 		} else if (plantId.equalsIgnoreCase("1324")) {
 			return "MUB";
@@ -145,6 +145,8 @@ public class BaseService {
 			return "CTC";
 		} else if (plantId.equalsIgnoreCase("1256")) {
 			return "BDG";
+		} else if (plantId.equalsIgnoreCase("1323")) {
+			return "PUNE";
 		} else {
 			return "WK";
 		}

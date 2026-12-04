@@ -103,6 +103,11 @@ public class ScheduleAsyncService {
         WarehouseApiResponse inboundOrder = transactionService.processInboundOrder("BDG");
     }
 
+    @Async("asyncExecutor")
+    public void processInboundOrderV15() throws Exception{
+        WarehouseApiResponse inboundOrder = transactionService.processInboundOrder("PUNE");
+    }
+
     //-------------------------------------------------------------------Inbound-Failed-Order-------------------------------------------------------------
     @Async("asyncExecutor")
     public CompletableFuture<WarehouseApiResponse> processInboundFailedOrder() throws Exception {

@@ -50,6 +50,8 @@ public class BatchJobScheduler {
         scheduleAsyncService.processInboundOrderV13();
         //BDG
         scheduleAsyncService.processInboundOrderV14();
+        //PUNE
+        scheduleAsyncService.processInboundOrderV15();
 
 
 //        CompletableFuture<WarehouseApiResponse> inboundFailedOrder = scheduleAsyncService.processInboundFailedOrder();
@@ -117,6 +119,8 @@ public class BatchJobScheduler {
         putAwayService.createPutAwayHeaderInPalletWise("CTC");
         //BDG
         putAwayService.createPutAwayHeaderInPalletWise("BDG");
+        //PUNE
+        putAwayService.createPutAwayHeaderInPalletWise("PUNE");
         
         log.info(
                 "========== PUTAWAY SCHEDULER SUBMISSION COMPLETED in {} ms ==========",

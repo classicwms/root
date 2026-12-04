@@ -123,6 +123,12 @@ public class ScheduleAsyncService {
         return CompletableFuture.completedFuture(outboundOrder);
     }
 
+    @Async("asyncExecutor")
+    public CompletableFuture<WarehouseApiResponse> processOutboundOrderV15() throws Exception {
+
+        WarehouseApiResponse outboundOrder = transactionService.processOutboundOrder("PUNE");
+        return CompletableFuture.completedFuture(outboundOrder);
+    }
 
 //    //-------------------------------------------------------------------DeliveryConfirmation---------------------------------------------------------------
 //    @Async("asyncExecutor")
@@ -207,5 +213,10 @@ public class ScheduleAsyncService {
     @Async("asyncExecutor")
     public void processDeliveryConfirmationV14() throws Exception {
         warehouseService.postSAPDeliveryConfirmationScheduleProcess("BDG");
+    }
+
+    @Async("asyncExecutor")
+    public void processDeliveryConfirmationV15() throws Exception {
+        warehouseService.postSAPDeliveryConfirmationScheduleProcess("PUNE");
     }
 }

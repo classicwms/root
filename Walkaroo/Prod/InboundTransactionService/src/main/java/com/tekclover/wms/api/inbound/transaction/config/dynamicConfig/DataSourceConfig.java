@@ -41,6 +41,7 @@ public class DataSourceConfig {
         DataSource knp = knpDataSource();
         DataSource ctc = ctcDataSource();
         DataSource bdg = bdgDataSource();
+        DataSource pune = puneDataSource();
 
 
         Map<Object, Object> targetDataSources = new HashMap<>();
@@ -59,6 +60,7 @@ public class DataSourceConfig {
         targetDataSources.put("KNP", knp);
         targetDataSources.put("CTC", ctc);
         targetDataSources.put("BDG", bdg);
+        targetDataSources.put("PUNE", pune);
 
         DynamicDataSource ds = new DynamicDataSource();
         ds.setTargetDataSources(targetDataSources);
@@ -199,6 +201,15 @@ public class DataSourceConfig {
                 "jdbc:sqlserver://10.20.0.34;databaseName=WMS_BDG",
                 "sa",
                 "JpMeGBR84nxvyJx6EPpoOsL8M"
+        );
+    }
+
+    private DataSource puneDataSource() {
+        return buildDataSource(
+                "PUNE",
+                "jdbc:sqlserver://10.10.10.61;databaseName=WMS_PUNE",
+                "sa",
+                "4V7lOXaxgAi3i6mgJL7qBUSPM"
         );
     }
 

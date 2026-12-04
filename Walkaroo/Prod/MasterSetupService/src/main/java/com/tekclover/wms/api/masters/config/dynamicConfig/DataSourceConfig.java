@@ -42,6 +42,7 @@ public class DataSourceConfig {
         targetDataSources.put("KNP", knpDataSource());
         targetDataSources.put("CTC", ctcDataSource());
         targetDataSources.put("BDG", bdgDataSource());
+        targetDataSources.put("PUNE", puneDataSource());
 
 
         DynamicDataSource ds = new DynamicDataSource();
@@ -184,6 +185,14 @@ public class DataSourceConfig {
         );
     }
 
+    private DataSource puneDataSource() {
+        return buildDataSource(
+                "PUNE",
+                "jdbc:sqlserver://10.10.10.61;databaseName=WMS_PUNE",
+                "sa",
+                "4V7lOXaxgAi3i6mgJL7qBUSPM"
+        );
+    }
 
     private DataSource buildDataSource(String poolName, String jdbcUrl, String username, String password) {
 

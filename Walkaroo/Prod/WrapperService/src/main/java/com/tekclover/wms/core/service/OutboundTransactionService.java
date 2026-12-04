@@ -9792,6 +9792,25 @@ public class OutboundTransactionService {
         log.info("result : " + result.getStatusCode());
         return result.getBody();
     }
+
+    // New -- Bin - Bin Upload
+    public WarehouseApiResponse createInhouseTransferNewUpload(NewAddInhouseTransferHeader newInhouseTransferHeader,
+                                                               String loginUserID, String authToken) {
+        AuthToken oAuth = authTokenService.getOutboundTransactionServiceAuthToken();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+        headers.add("User-Agent", "ClassicWMS RestTemplate");
+        headers.add("Authorization", "Bearer " + oAuth.getAccess_token());
+
+        UriComponentsBuilder builder = UriComponentsBuilder
+                .fromHttpUrl(getOutboundTransactionServiceApiUrl() + "inhousetransferheader/v2/new/upload")
+                .queryParam("loginUserID", loginUserID);
+        HttpEntity<?> entity = new HttpEntity<>(newInhouseTransferHeader, headers);
+        ResponseEntity<WarehouseApiResponse> result = getRestTemplate().exchange(builder.toUriString(),
+                HttpMethod.POST, entity, WarehouseApiResponse.class);
+        log.info("result : " + result.getStatusCode());
+        return result.getBody();
+    }
 }
 
 

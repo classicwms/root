@@ -2020,4 +2020,236 @@ public class FileStorageService {
 		return allRowsList;
 	}
 
+	/**
+	 *
+	 * @param companyCodeId
+	 * @param plantId
+	 * @param languageID
+	 * @param warehouseId
+	 * @param loginUserId
+	 * @param file
+	 * @return
+	 * @throws Exception
+	 */
+	public Map<String, String> processInHouseTransfer(String companyCodeId, String plantId, String languageID,
+													  String warehouseId, String loginUserId, MultipartFile file, String auth) throws Exception {
+		this.fileStorageLocation = Paths.get(propertiesConfig.getFileUploadDir()).toAbsolutePath().normalize();
+		if (!Files.exists(fileStorageLocation)) {
+			try {
+				Files.createDirectories(this.fileStorageLocation);
+			} catch (Exception ex) {
+				throw new BadRequestException(
+						"Could not create the directory where the uploaded files will be stored.");
+			}
+		}
+
+		List<String> validationErrors = validationInHouseTransfer(file);
+		if (!validationErrors.isEmpty()) {
+			List<Error> errors = validationFormatInbound(validationErrors);
+			ObjectMapper objectMapper = new ObjectMapper();
+			String jsonResponse = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(errors);
+			Map<String, String> mapFileProps = new HashMap<>();
+			mapFileProps.put("errors", jsonResponse);
+			return mapFileProps;
+		}
+
+		log.info("loca : " + fileStorageLocation);
+
+		// Normalize file name
+		String fileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
+		log.info("filename before: " + fileName);
+		fileName = fileName.replace(" ", "_");
+		log.info("filename after: " + fileName);
+		try {
+			// Check if the file's name contains invalid characters
+			if (fileName.contains("..")) {
+				throw new BadRequestException("Sorry! Filename contains invalid path sequence " + fileName);
+			}
+
+			// Copy file to the target location (Replacing existing file with the same name)
+			Path targetLocation = this.fileStorageLocation.resolve(fileName);
+			Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
+			log.info("Copied : " + targetLocation);
+
+			List<InhouseTransferUploadNew> allRowsList = inHouseTransferReadExcelFile(companyCodeId, plantId, languageID, warehouseId, loginUserId, file);
+
+			if (allRowsList != null && !allRowsList.isEmpty()) {
+				// Uploading
+				WarehouseApiResponse dbWarehouseApiResponse = new WarehouseApiResponse();
+				NewAddInhouseTransferHeader inventory = inHouseTransfer(companyCodeId, plantId, languageID, warehouseId, loginUserId, allRowsList);
+
+				AuthToken authToken = authTokenService.getOutboundTransactionServiceAuthToken();
+				dbWarehouseApiResponse = outboundTransactionService.createInhouseTransferNewUpload(inventory, loginUserId, authToken.getAccess_token());
+
+				if (dbWarehouseApiResponse != null) {
+					return uploadSuccessMessage(fileName);
+				}
+			}
+
+		} catch (IOException ex) {
+			ex.printStackTrace();
+			throw new BadRequestException("Could not store file " + fileName + ". Please try again!");
+		}
+		return null;
+	}
+
+
+	private List<String> validationInHouseTransfer(MultipartFile file) throws IOException {
+		List<String> errors = new ArrayList<>();
+
+		// Read Excel file
+		try (InputStream inputStream = file.getInputStream()) {
+			Workbook workbook = new XSSFWorkbook(inputStream);
+			Sheet sheet = workbook.getSheetAt(0);
+
+			// Assuming the first row contains the headers
+			Row headerRow = sheet.getRow(0);
+			// Validate data in each row (excluding the header row)
+			for (int rowIndex = 1; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+				Row row = sheet.getRow(rowIndex);
+				// Skip the row if it is completely empty
+				if (isRowEmpty(row)) {
+					continue;
+				}
+				for (int colIndex = 0; colIndex < headerRow.getPhysicalNumberOfCells(); colIndex++) {
+					Cell cell = row.getCell(colIndex);
+					String header = headerRow.getCell(colIndex).getStringCellValue().toLowerCase();
+
+					// Validate cell based on header and column index
+					if (cell != null) {
+						switch (header) {
+							case "sourcebarcodeid":
+							case "targetstoragebin":
+
+								validateStringCell(cell, rowIndex, colIndex, header, errors);
+								break;
+
+							default:
+								errors.add("Unknown header at row " + (rowIndex + 1) + ", column " + (colIndex + 1) + ": " + header);
+								break;
+						}
+					} else
+						switch (header) {
+							case "sourcebarcodeid":
+							case "targetstoragebin":
+
+								errors.add("Empty cell at row " + (rowIndex + 1) + ", column " + (colIndex + 1) + " (" + header + ") : : Mandatory Field cannot be empty.");
+								break;
+						}
+				}
+			}
+			if (errors.isEmpty()) {
+				System.out.println("No validation errors found.");
+			} else {
+				System.out.println("Validation errors:");
+				for (String error : errors) {
+					System.out.println(error);
+				}
+			}
+		}
+		return errors;
+	}
+
+	public List<InhouseTransferUploadNew> inHouseTransferReadExcelFile(String companyCodeId, String plantId, String languageID, String warehouseId,
+																	   String loginUserId, MultipartFile file) throws IOException {
+		List<InhouseTransferUploadNew> inventoryV2List = new ArrayList<>();
+		// Create Workbook for Excel file
+		Workbook workbook = new XSSFWorkbook(file.getInputStream());
+		Sheet sheet = workbook.getSheetAt(0);
+		//Get the header row first row
+		Row headerRow = sheet.getRow(0);
+		// Map column names their corresponding index
+		Map<String, Integer> columnIndexMap = new HashMap<>();
+		for (Cell cell : headerRow) {
+			columnIndexMap.put(cell.getStringCellValue().toLowerCase().trim(), cell.getColumnIndex());
+		}
+
+		// Iterate through rows (skip the header row)
+		for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+			Row row = sheet.getRow(i);
+			if (row != null) {
+
+				InhouseTransferUploadNew inventory = new InhouseTransferUploadNew();
+				setFieldByColumnNameInHouseTransfer(inventory, row, columnIndexMap);
+				inventory.setCompanyCodeId(companyCodeId);
+				inventory.setPlantId(plantId);
+				inventory.setLanguageId(languageID);
+				inventory.setWarehouseId(warehouseId);
+				// Add the mapped delivery object to the list
+				inventoryV2List.add(inventory);
+			}
+		}
+
+		// Close the workbook to free resource
+		workbook.close();
+		return inventoryV2List;
+	}
+
+	/**
+	 *
+	 * @param inventoryV2
+	 * @param row
+	 * @param columnIntexMap
+	 */
+	public void setFieldByColumnNameInHouseTransfer(InhouseTransferUploadNew inventoryV2, Row row, Map<String, Integer> columnIntexMap) {
+		try {
+			for (Map.Entry<String, Integer> entry : columnIntexMap.entrySet()) {
+
+				String columnName = entry.getKey().replaceAll("\\s+", "");
+				Integer columnIndex = entry.getValue();
+				Cell cell = row.getCell(columnIndex);
+
+				switch (columnName) {
+					case "sourcebarcodeid":
+						invokeSetter(inventoryV2, "setSourceBarcodeId", cell != null ? getCellValueAsString(cell) : null);
+						break;
+					case "targetstoragebin":
+						invokeSetter(inventoryV2, "setTargetStorageBin", cell != null ? getCellValueAsString(cell) : null);
+						break;
+
+				}
+			}
+		} catch (Exception e) {
+			log.info("InhouseTransfer Upload Field Set Failed <----------------------------->" + e.getMessage());
+		}
+	}
+
+	/**
+	 *
+	 * @param companyCodeId
+	 * @param plantId
+	 * @param languageId
+	 * @param warehouseId
+	 * @param loginUserId
+	 * @param listUploadedData
+	 * @return
+	 */
+	public NewAddInhouseTransferHeader inHouseTransfer(String companyCodeId, String plantId,
+													   String languageId, String warehouseId, String loginUserId,
+													   List<InhouseTransferUploadNew> listUploadedData) {
+
+		NewAddInhouseTransferHeader header = new NewAddInhouseTransferHeader();
+
+		header.setCompanyCodeId(companyCodeId);
+		header.setPlantId(plantId);
+		header.setLanguageId(languageId);
+		header.setWarehouseId(warehouseId);
+
+
+		List<NewAddInhouseTransferLine> lineList = new ArrayList<>();
+
+		for (InhouseTransferUploadNew row : listUploadedData) {
+			NewAddInhouseTransferLine line = new NewAddInhouseTransferLine();
+			BeanUtils.copyProperties(row, line, CommonUtils.getNullPropertyNames(row));
+
+			line.setTargetStorageBin(row.getTargetStorageBin());
+			line.setSourceBarcodeId(row.getSourceBarcodeId());
+
+			lineList.add(line);
+		}
+
+		header.setInhouseTransferLine(lineList);
+
+		return header;
+	}
 }
