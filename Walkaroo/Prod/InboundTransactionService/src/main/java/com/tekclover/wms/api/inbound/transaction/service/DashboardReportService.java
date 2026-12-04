@@ -111,6 +111,7 @@ public class DashboardReportService {
             "MYS",
             "KNP",
             "BDG",
-            "CTC"
+            "CTC",
+            "PUNE"
     );
 }
