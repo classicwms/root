@@ -16,10 +16,17 @@ public class AsyncConfiguration {
 //        executor.setCorePoolSize(10);
 //        executor.setMaxPoolSize(15);
 //        executor.setQueueCapacity(110);
-        executor.setCorePoolSize(12);
-        executor.setMaxPoolSize(17);
-        executor.setQueueCapacity(150);
+//        executor.setCorePoolSize(12);
+//        executor.setMaxPoolSize(17);
+//        executor.setQueueCapacity(150);
+//        executor.setTaskDecorator(new TenantAwareTaskDecorator());
+        executor.setCorePoolSize(14);
+        executor.setMaxPoolSize(14);                     // keep as in prod: shared across all warehouses
+        executor.setQueueCapacity(2000);                 // a go-live burst can wait instead of being rejected
         executor.setTaskDecorator(new TenantAwareTaskDecorator());
+        executor.setRejectedExecutionHandler(new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy()); // never reject
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(60);
         executor.setThreadNamePrefix("AsyncExecutor-");
         executor.initialize();
         return executor;
