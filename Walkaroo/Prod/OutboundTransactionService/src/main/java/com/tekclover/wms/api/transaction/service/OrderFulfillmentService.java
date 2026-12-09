@@ -178,7 +178,7 @@ public class OrderFulfillmentService extends BaseService {
             orderManagementLine.setLevelId(stBinInventory.getLevelId());
             orderManagementLine.setStorageSectionId(stBinInventory.getStorageSectionId());
             orderManagementLine.setPalletId(stBinInventory.getPalletId());
-            orderManagementLine.setProposedPackBarCode(stBinInventory.getPackBarcodes());
+            orderManagementLine.setProposedPackBarCode(String.valueOf(System.currentTimeMillis()));
             orderManagementLine.setProposedBatchSerialNumber(stBinInventory.getBatchSerialNumber());
             orderManagementLine.setArticleNo(stBinInventory.getArticleNo());
             orderManagementLine.setGender(stBinInventory.getGender());
