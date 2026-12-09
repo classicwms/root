@@ -213,11 +213,11 @@ public class OrderFulfillmentService extends BaseService {
         }
         if (ORD_QTY > 0.0) {
             log.info("OrderQty ----------Value is {} ", ORD_QTY);
-            if (DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
-                unAllocationProcessInNGP(preOutboundLineV2, ORD_QTY);
-            } else {
+//            if (DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
+//                unAllocationProcessInNGP(preOutboundLineV2, ORD_QTY);
+//            } else {
                 unAllocationProcess(preOutboundLineV2, ORD_QTY);
-            }
+//            }
         }
 
         if (DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
@@ -311,9 +311,11 @@ public class OrderFulfillmentService extends BaseService {
                 orderManagementLine.getLanguageId(), orderManagementLine.getWarehouseId(),
                 orderManagementLine.getItemCode(), orderManagementLine.getManufacturerName(), 1L,
                 binClassId, orderManagementLine.getMtoNumber());
+
         int requestQty = ORD_QTY.intValue();
 
             if (findInvList != null && !findInvList.isEmpty()) {
+                log.info("Inventory List of size : {} ", findInvList.size());
                 for (int i = 0; i <= requestQty; i++) {
 
                     // Repeat inventory list when available inventory is exhausted
