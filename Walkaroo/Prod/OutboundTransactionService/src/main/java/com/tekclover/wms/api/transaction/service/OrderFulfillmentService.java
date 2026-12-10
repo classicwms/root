@@ -213,11 +213,11 @@ public class OrderFulfillmentService extends BaseService {
         }
         if (ORD_QTY > 0.0) {
             log.info("OrderQty ----------Value is {} ", ORD_QTY);
-//            if (DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
-//                unAllocationProcessInNGP(preOutboundLineV2, ORD_QTY);
-//            } else {
+            if (DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
+                unAllocationProcessInNGP(preOutboundLineV2, ORD_QTY);
+            } else {
                 unAllocationProcess(preOutboundLineV2, ORD_QTY);
-//            }
+            }
         }
 
         if (DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
@@ -306,6 +306,9 @@ public class OrderFulfillmentService extends BaseService {
         log.info("UnAllocation Process Started  RefDocNo is {} ----------------> ", orderManagementLine.getRefDocNumber() );
         //10
 
+//        List<OrderManagementLineV2> existingLines = orderManagementLineV2Repository.findByCompanyCodeIdAndPlantIdAndLanguageIdAndWarehouseIdAndItemCodeAndStatusIdInAndDeletionIndicatorOrderByPickupCreatedOnAsc(
+//                orderManagementLine.getCompanyCodeId(), orderManagementLine.getPlantId(), orderManagementLine.getLanguageId(), orderManagementLine.getWarehouseId(), orderManagementLine.getItemCode(), statusIds, 0L);
+
         List<Long> binClassId = Arrays.asList(1L, 3L);
         List<InventoryV2> findInvList = inventoryService.getInventoryForFFM(orderManagementLine.getCompanyCodeId(), orderManagementLine.getPlantId(),
                 orderManagementLine.getLanguageId(), orderManagementLine.getWarehouseId(),
@@ -314,49 +317,50 @@ public class OrderFulfillmentService extends BaseService {
 
         int requestQty = ORD_QTY.intValue();
 
-            if (findInvList != null && !findInvList.isEmpty()) {
-                log.info("Inventory List of size : {} ", findInvList.size());
-                for (int i = 0; i <= requestQty; i++) {
+        if (findInvList != null && !findInvList.isEmpty()) {
 
-                    // Repeat inventory list when available inventory is exhausted
-                    InventoryV2 existing = findInvList.get(i % findInvList.size());
+            for (int i = 0; i < requestQty; i++) {
 
-                    OrderManagementLineV2 newLine = new OrderManagementLineV2();
+                // Repeat inventory list when available inventory is exhausted
+                InventoryV2 existing = findInvList.get(i % findInvList.size());
 
-                    BeanUtils.copyProperties(
-                            orderManagementLine,
-                            newLine,
-                            CommonUtils.getNullPropertyNames(orderManagementLine)
-                    );
+                OrderManagementLineV2 newLine = new OrderManagementLineV2();
 
-                    newLine.setPreOutboundNo(orderManagementLine.getPreOutboundNo());
-                    newLine.setLineNumber(orderManagementLine.getLineNumber());
-                    newLine.setRefDocNumber(orderManagementLine.getRefDocNumber());
-                    newLine.setPartnerCode(orderManagementLine.getPartnerCode());
-                    newLine.setOrderQty(orderManagementLine.getOrderQty());
-                    newLine.setAllocatedQty(1D);
-                    newLine.setInventoryQty(1D);
-                    newLine.setProposedStorageBin(existing.getStorageBin());
-                    newLine.setProposedPackBarCode(String.valueOf(System.currentTimeMillis()));
+                BeanUtils.copyProperties(
+                        orderManagementLine,
+                        newLine,
+                        CommonUtils.getNullPropertyNames(orderManagementLine)
+                );
 
-                    newLine.setBarcodeId(existing.getBarcodeId());
-                    newLine.setArticleNo(existing.getArticleNo());
-                    newLine.setGender(existing.getGender());
-                    newLine.setColor(existing.getColor());
-                    newLine.setSize(existing.getSize());
-                    newLine.setNoPairs(existing.getNoPairs());
+                newLine.setPreOutboundNo(orderManagementLine.getPreOutboundNo());
+                newLine.setLineNumber(orderManagementLine.getLineNumber());
+                newLine.setRefDocNumber(orderManagementLine.getRefDocNumber());
+                newLine.setPartnerCode(orderManagementLine.getPartnerCode());
+                newLine.setOrderQty(orderManagementLine.getOrderQty());
 
-                    newLine.setStatusId(43L);
+                newLine.setAllocatedQty(1D);
+                newLine.setInventoryQty(1D);
 
-                    orderManagementLineV2Repository.save(newLine);
+                newLine.setProposedStorageBin(existing.getStorageBin());
+                newLine.setProposedPackBarCode(String.valueOf(System.currentTimeMillis()));
 
-                    log.info("Allocated line {} with barcode {}",
-                            i + 1, existing.getBarcodeId());
-                    requestQty = requestQty -1 ;
-                }
+                newLine.setBarcodeId(existing.getBarcodeId());
+                newLine.setArticleNo(existing.getArticleNo());
+                newLine.setGender(existing.getGender());
+                newLine.setColor(existing.getColor());
+                newLine.setSize(existing.getSize());
+                newLine.setNoPairs(existing.getNoPairs());
+
+                newLine.setStatusId(43L);
+
+                orderManagementLineV2Repository.save(newLine);
+
+                log.info("Allocated line {} with barcode {}",
+                        i + 1, existing.getBarcodeId());
             }
-
-            if (requestQty > 0) {
+            requestQty = 0;
+        }
+        if (requestQty > 0) {
             OrderManagementLineV2 newLine = new OrderManagementLineV2();
             BeanUtils.copyProperties(orderManagementLine, newLine, CommonUtils.getNullPropertyNames(orderManagementLine));
             newLine.setStatusId(47L);
@@ -373,7 +377,6 @@ public class OrderFulfillmentService extends BaseService {
             log.info("orderManagementLine created: " + newLine);
             int rows= preOutboundHeaderV2Repository.updatePreOutboundHeaderStatusV3(newLine.getCompanyCodeId(), newLine.getPlantId(), newLine.getLanguageId(), newLine.getWarehouseId(), newLine.getRefDocNumber(), 47L, "No Stock Item");
             log.info("PreOutboundHeader UnAllocation Status Updated for RefDocNo : {} and Affected Row's :{} ", newLine.getRefDocNumber(), rows);
-
         }
     }
 
