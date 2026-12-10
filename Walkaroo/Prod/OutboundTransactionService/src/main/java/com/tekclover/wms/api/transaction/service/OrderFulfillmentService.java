@@ -309,7 +309,7 @@ public class OrderFulfillmentService extends BaseService {
 //        List<OrderManagementLineV2> existingLines = orderManagementLineV2Repository.findByCompanyCodeIdAndPlantIdAndLanguageIdAndWarehouseIdAndItemCodeAndStatusIdInAndDeletionIndicatorOrderByPickupCreatedOnAsc(
 //                orderManagementLine.getCompanyCodeId(), orderManagementLine.getPlantId(), orderManagementLine.getLanguageId(), orderManagementLine.getWarehouseId(), orderManagementLine.getItemCode(), statusIds, 0L);
 
-        List<Long> binClassId = Arrays.asList(1L, 3L);
+        List<Long> binClassId = Arrays.asList(1L, 3L, 10L);
         List<InventoryV2> findInvList = inventoryService.getInventoryForFFM(orderManagementLine.getCompanyCodeId(), orderManagementLine.getPlantId(),
                 orderManagementLine.getLanguageId(), orderManagementLine.getWarehouseId(),
                 orderManagementLine.getItemCode(), orderManagementLine.getManufacturerName(), 1L,
