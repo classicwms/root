@@ -1,15 +1,24 @@
 package com.tekclover.wms.api.masters.service;
 
+import com.tekclover.wms.api.masters.config.PropertiesConfig;
 import com.tekclover.wms.api.masters.exception.BadRequestException;
+import com.tekclover.wms.api.masters.model.auth.AuthTokenRequest;
+import com.tekclover.wms.api.masters.model.auth.AuthTokenSpectro;
+import com.tekclover.wms.api.masters.model.dto.BinLocationRequest;
 import com.tekclover.wms.api.masters.model.masters.Customer;
 import com.tekclover.wms.api.masters.model.masters.Item;
+import com.tekclover.wms.api.masters.model.masters.WarehouseApiResponse;
 import com.tekclover.wms.api.masters.repository.CustomerMasterRepository;
 import com.tekclover.wms.api.masters.repository.ItemMasterRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.Arrays;
 
 @Slf4j
 @Service
@@ -22,6 +31,22 @@ public class MasterService {
 
     @Autowired
     MasterOrderService masterOrderService;
+
+    @Autowired
+    PropertiesConfig propertiesConfig;
+
+    private String getSpectroURL () {
+        return propertiesConfig.getSpectroUrl();
+    }
+
+    private String getSpectroTokenURL () {
+        return propertiesConfig.getSpectroAccessTokenUrl();
+    }
+
+    private RestTemplate getRestTemplate() {
+        RestTemplate restTemplate = new RestTemplate();
+        return restTemplate;
+    }
 
     //-------------------------------------------------------------------------------------------
 
@@ -161,4 +186,55 @@ public class MasterService {
 //        }
 //        return null;
 //    }
+
+    //=============================================BinLocation================================================================//
+
+    public WarehouseApiResponse pushBinLocation(BinLocationRequest request){
+        try {
+
+            log.info("StorageBin Creation Input's: {} ", request);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setAccept(Arrays.asList(MediaType.APPLICATION_JSON));
+            headers.set("User-Agent", "MySpringApp/1.0");
+            headers.add("Authorization", "Bearer " + spectroToken().getToken());
+            UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(getSpectroURL());
+
+            HttpEntity<?> entity = new HttpEntity<>(request,headers);
+            ResponseEntity<WarehouseApiResponse> result =
+                    getRestTemplate().exchange(builder.toUriString(), HttpMethod.POST, entity, WarehouseApiResponse .class);
+
+            log.info("Status Code : {}", result.getStatusCodeValue());
+            log.info("Response : {}", result.getBody());
+
+            return result.getBody();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new BadRequestException(e.getLocalizedMessage());
+        }
+    }
+
+    public AuthTokenSpectro spectroToken(){
+        try {
+            AuthTokenRequest authTokenRequest = new AuthTokenRequest();
+            authTokenRequest.setApiName("Spectro-AMS-service");
+            authTokenRequest.setClientId(propertiesConfig.getSpectroClientId());
+            authTokenRequest.setClientSecretKey(propertiesConfig.getSpectroClientSecretKey());
+            authTokenRequest.setGrantType(propertiesConfig.getSpectroGrantType());
+            authTokenRequest.setOauthUserName(propertiesConfig.getSpectroUsername());
+            authTokenRequest.setOauthPassword(propertiesConfig.getSpectroPassword());
+
+            log.info("Token Input: {} ", authTokenRequest);
+            UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(getSpectroTokenURL());
+            HttpEntity<?> entity = new HttpEntity<>(authTokenRequest);
+            ResponseEntity<AuthTokenSpectro> result = getRestTemplate().exchange(builder.toUriString(), HttpMethod.POST, entity, AuthTokenSpectro .class);
+
+            log.info("Status Code : {}", result.getStatusCodeValue());
+            log.info("Response : {}", result.getBody());
+
+            return result.getBody();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new BadRequestException(e.getLocalizedMessage());
+        }
+    }
 }
