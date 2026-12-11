@@ -281,11 +281,11 @@ public class OutboundOrderProcessingService extends BaseService {
                 log.info("No stock status updated in preinbound header and line, outbound header using stored procedure when condition is satisfied");
 
                 // Assign Picker
-                if ((warehouseId.equalsIgnoreCase("200") && outboundIntegrationHeader.getOutboundOrderTypeID() == 3L) ||
-                        (warehouseId.equalsIgnoreCase("100") && (outboundIntegrationHeader.getOutboundOrderTypeID() == 0L || outboundIntegrationHeader.getOutboundOrderTypeID() == 1L || outboundIntegrationHeader.getOutboundOrderTypeID() == 3L))) {
+//                if ((warehouseId.equalsIgnoreCase("200") && outboundIntegrationHeader.getOutboundOrderTypeID() == 3L) ||
+//                        (warehouseId.equalsIgnoreCase("100") && (outboundIntegrationHeader.getOutboundOrderTypeID() == 0L || outboundIntegrationHeader.getOutboundOrderTypeID() == 1L || outboundIntegrationHeader.getOutboundOrderTypeID() == 3L))) {
                     createPickUpHeaderAssignPickerModified(companyCodeId, plantId, languageId, warehouseId, outboundIntegrationHeader,
                             preOutboundNo, outboundHeader.getRefDocNumber(), outboundHeader.getPartnerCode());
-                }
+//                }
 
                 //PickList Cancellation
                 if (outboundIntegrationHeader.getOutboundOrderTypeID() == 3) {
