@@ -2443,30 +2443,30 @@ public class GrLineService extends BaseService {
                     }
                 }
                 //BinClassId - 7 - Return Order(Sale Return)
-                if (createdGRLine.getInboundOrderTypeId() == 2) {
-
-                    storageBinPutAway.setBinClassId(binClassId);
-                    log.info("BinClassId : " + binClassId);
-
-                    StorageBinV2 proposedBinClass7Bin = mastersService.getaStorageBinV2(storageBinPutAway, authTokenForMastersService.getAccess_token());
-                    if (proposedBinClass7Bin != null) {
-                        String proposedStBin = proposedBinClass7Bin.getStorageBin();
-                        putAwayHeader.setProposedStorageBin(proposedStBin);
-                        putAwayHeader.setLevelId(String.valueOf(proposedBinClass7Bin.getFloorId()));
-                        log.info("Return Order --> BinClassId7 Proposed Bin: " + proposedStBin);
-                        cbm = 0D;   //break the loop
-                    }
-                    if (proposedBinClass7Bin == null) {
-                        binClassId = 2L;
-                        log.info("BinClassId : " + binClassId);
-                        StorageBinV2 stBin = mastersService.getStorageBin(
-                                companyCode, plantId, languageId, warehouseId, binClassId, authTokenForMastersService.getAccess_token());
-                        log.info("Return Order --> reserveBin: " + stBin.getStorageBin());
-                        putAwayHeader.setProposedStorageBin(stBin.getStorageBin());
-                        putAwayHeader.setLevelId(String.valueOf(stBin.getFloorId()));
-                        cbm = 0D;   //break the loop
-                    }
-                }
+//                if (createdGRLine.getInboundOrderTypeId() == 2) {
+//
+//                    storageBinPutAway.setBinClassId(binClassId);
+//                    log.info("BinClassId : " + binClassId);
+//
+//                    StorageBinV2 proposedBinClass7Bin = mastersService.getStorageBinBinClassId7(storageBinPutAway, authTokenForMastersService.getAccess_token());
+//                    if (proposedBinClass7Bin != null) {
+//                        String proposedStBin = proposedBinClass7Bin.getStorageBin();
+//                        putAwayHeader.setProposedStorageBin(proposedStBin);
+//                        putAwayHeader.setLevelId(String.valueOf(proposedBinClass7Bin.getFloorId()));
+//                        log.info("Return Order --> BinClassId7 Proposed Bin: " + proposedStBin);
+//                        cbm = 0D;   //break the loop
+//                    }
+//                    if (proposedBinClass7Bin == null) {
+//                        binClassId = 2L;
+//                        log.info("BinClassId : " + binClassId);
+//                        StorageBinV2 stBin = mastersService.getStorageBin(
+//                                companyCode, plantId, languageId, warehouseId, binClassId, authTokenForMastersService.getAccess_token());
+//                        log.info("Return Order --> reserveBin: " + stBin.getStorageBin());
+//                        putAwayHeader.setProposedStorageBin(stBin.getStorageBin());
+//                        putAwayHeader.setLevelId(String.valueOf(stBin.getFloorId()));
+//                        cbm = 0D;   //break the loop
+//                    }
+//                }
 
                 if (createdGRLine.getInterimStorageBin() == null && putAwayHeader.getProposedStorageBin() == null) {
                     if (stBinInventoryList != null) {
