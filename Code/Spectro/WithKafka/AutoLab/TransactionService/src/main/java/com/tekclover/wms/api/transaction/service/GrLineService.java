@@ -2448,7 +2448,7 @@ public class GrLineService extends BaseService {
                     storageBinPutAway.setBinClassId(binClassId);
                     log.info("BinClassId : " + binClassId);
 
-                    StorageBinV2 proposedBinClass7Bin = mastersService.getStorageBinBinClassId7(storageBinPutAway, authTokenForMastersService.getAccess_token());
+                    StorageBinV2 proposedBinClass7Bin = mastersService.getaStorageBinV2(storageBinPutAway, authTokenForMastersService.getAccess_token());
                     if (proposedBinClass7Bin != null) {
                         String proposedStBin = proposedBinClass7Bin.getStorageBin();
                         putAwayHeader.setProposedStorageBin(proposedStBin);
