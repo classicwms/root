@@ -2,9 +2,11 @@ package com.tekclover.wms.api.masters.service;
 
 import com.tekclover.wms.api.masters.exception.BadRequestException;
 import com.tekclover.wms.api.masters.model.IKeyValuePair;
+import com.tekclover.wms.api.masters.model.dto.BinLocationRequest;
 import com.tekclover.wms.api.masters.model.dto.LikeSearchInput;
 import com.tekclover.wms.api.masters.model.exceptionlog.ExceptionLog;
 import com.tekclover.wms.api.masters.model.impl.StorageBinListImpl;
+import com.tekclover.wms.api.masters.model.masters.WarehouseApiResponse;
 import com.tekclover.wms.api.masters.model.storagebin.*;
 import com.tekclover.wms.api.masters.model.storagebin.v2.StorageBinV2;
 import com.tekclover.wms.api.masters.repository.ExceptionLogRepository;
@@ -42,6 +44,9 @@ public class StorageBinService {
 
     @Autowired
     private ExceptionLogRepository exceptionLogRepo;
+
+    @Autowired
+    MasterService masterService;
 
     /**
      * getStorageBins
@@ -762,6 +767,32 @@ public class StorageBinService {
             dbStorageBin.setUpdatedBy(loginUserID);
             dbStorageBin.setCreatedOn(new Date());
             dbStorageBin.setUpdatedOn(new Date());
+            //            return storageBinV2Repository.save(dbStorageBin);
+            // -------------------------- BinLocation Push API--------------------------------------------//
+
+            BinLocationRequest request = new BinLocationRequest();
+
+            request.setCompanyCode(dbStorageBin.getCompanyCodeId());
+            request.setBranchCode(dbStorageBin.getPlantId());
+            request.setLocationNumber(dbStorageBin.getStorageBin());
+            request.setLocationDescription1(dbStorageBin.getStorageBin());
+            if(dbStorageBin.getReferenceField1() != null) {
+                request.setBinType(dbStorageBin.getReferenceField1());
+            } else {
+                request.setBinType("F");
+            }
+            request.setBinCapacity("0");
+
+            try {
+                WarehouseApiResponse response = masterService.pushBinLocation(request);
+
+                if (response != null) {
+                    dbStorageBin.setReferenceField2(response.getMessage());
+                }
+            } catch (Exception e) {
+                dbStorageBin.setReferenceField2(e.getMessage());
+                log.info("BinLocation API Error", e);
+            }
             return storageBinV2Repository.save(dbStorageBin);
         }
     }

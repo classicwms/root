@@ -40,4 +40,30 @@ public class PropertiesConfig {
 
 	@Value("${email.from.address}")
 	private String emailFromAddress;
+
+	//-----------------------------------------------SpectroAuthToken---------------------------//
+
+	@Value("${spectro.oauth.credentials.client_id}")
+	private String spectroClientId;
+
+	@Value("${spectro.oauth.credentials.client_secret_key}")
+	private String spectroClientSecretKey;
+
+	@Value("${spectro.oauth.grant_type}")
+	private String spectroGrantType;
+
+	@Value("${spectro.oauth.grant_type.username}")
+	private String spectroUsername;
+
+	@Value("${spectro.oauth.grant_type.password}")
+	private String spectroPassword;
+
+	//--------------------------------------Spectro---------------------------//
+	@Value("${spectro.oauth.access_token_url}")
+	private String spectroAccessTokenUrl;
+
+	//--------------------------------------------------------------------
+
+	@Value("${api.spectro.url}")
+	private String spectroUrl;
 }
