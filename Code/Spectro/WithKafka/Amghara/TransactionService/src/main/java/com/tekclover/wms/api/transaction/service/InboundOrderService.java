@@ -540,7 +540,7 @@ public class InboundOrderService extends BaseService {
              log.error("Error on PerpetualStockCount processing : " + e.toString());
              // Updating the Processed Status
 
-             int cycle = cycleCountHeaderRepository.updateProcessedStatusByCycleCountNo(stockCount.getCycleCountNo(), 100L, new Date());
+             int cycle = cycleCountHeaderRepository.updateProcessedStatusByCycleCountNo(stockCount.getCycleCountNo(), 400L, new Date());
              log.info("CycleCountNo : " + stockCount.getCycleCountNo() + " Processed Status Updated Count : " + cycle);
 
          }

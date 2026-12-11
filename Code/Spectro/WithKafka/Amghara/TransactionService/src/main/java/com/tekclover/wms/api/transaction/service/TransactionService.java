@@ -315,7 +315,7 @@ public class TransactionService extends BaseService {
     // StockAdjustment
     public WarehouseApiResponse processStockAdjustmentOrder() {
         WarehouseApiResponse warehouseApiResponse = new WarehouseApiResponse();
-            List<StockAdjustment> saList = stockAdjustmentRepository.findTopByProcessedStatusIdOrderByOrderReceivedOn(0L);
+            List<StockAdjustment> saList = stockAdjustmentRepository.findTopByProcessedStatusIdOrderByOrderReceivedOn(400L);
         log.info("stockAdjustmentList : " + saList);
         // Update ProcessStatusId 1
         saList.stream().forEach(stockAdjustment -> {

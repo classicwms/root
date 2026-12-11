@@ -2890,7 +2890,7 @@ public class WarehouseService extends BaseService {
 
 			if (dbStockAdjustment != null) {
 				try {
-					dbStockAdjustment.setProcessedStatusId(0L);
+					dbStockAdjustment.setProcessedStatusId(1L);
 					log.info("stockAdjustment: " + dbStockAdjustment);
 					StockAdjustment createdOrder = stockAdjustmentService.createStockAdjustment(dbStockAdjustment);
 					log.info("StockAdjustment Order Success: " + createdOrder);

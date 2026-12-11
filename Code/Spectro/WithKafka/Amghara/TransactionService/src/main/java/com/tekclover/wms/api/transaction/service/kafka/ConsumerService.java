@@ -61,6 +61,9 @@ public class ConsumerService {
     StockAdjustmentService stockAdjustmentService;
     @Autowired
     InboundOrderV2Repository inboundOrderV2Repository;
+    @Autowired
+    StockAdjustmentMiddlewareService stockAdjustmentMiddlewareService;
+
 
     // PickupLine Creation Process
     @KafkaListener(topics = "pickupline-topic-v1", groupId = "pickupline-group-v1", containerFactory = "pickupLineListenerFactory")
@@ -191,8 +194,10 @@ public class ConsumerService {
         try {
         log.info("Stock Adjustment Processing Event {} ", event.getStockAdjustment());
         stockAdjustmentService.processStockAdjustment(event.getStockAdjustment());
+        stockAdjustmentMiddlewareService.updateProcessedOrderV2(event.getStockAdjustment().getStockAdjustmentId(), 10L);
         } catch (Exception e) {
             log.info("Stock Adjustment Processing Exception in kafka " + e.getMessage());
+            stockAdjustmentMiddlewareService.updateProcessedOrderV2(event.getStockAdjustment().getStockAdjustmentId(), 400L);
         }
     }
 
