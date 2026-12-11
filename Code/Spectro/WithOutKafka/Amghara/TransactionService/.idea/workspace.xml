@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="a2edcb6a-9c43-4f2d-aba0-8173923c8c8f" name="Changes" comment="amg_without kafka">
+      <change afterPath="$PROJECT_DIR$/../EnterpriseSetupService/.idea/EnterpriseSetupService.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/TransactionService.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../../Autolab/EnterpriseSetupService/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../../Autolab/EnterpriseSetupService/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../../Autolab/EnterpriseSetupService/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../../Autolab/EnterpriseSetupService/.idea/gradle.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../../Autolab/TransactionService/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../../Autolab/TransactionService/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../../Autolab/TransactionService/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../../Autolab/TransactionService/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EnterpriseSetupService/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../EnterpriseSetupService/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EnterpriseSetupService/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../EnterpriseSetupService/.idea/gradle.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EnterpriseSetupService/.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EnterpriseSetupService/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../EnterpriseSetupService/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/gradle.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ExternalProjectsData">
+    <projectState path="$PROJECT_DIR$">
+      <ProjectState />
+    </projectState>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../../../../.." />
+  </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "M-C-Bharathi"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/tekclover/support-projects.git",
+    "accountId": "77f9c5e1-dba1-4215-9dac-19b5dc47242d"
+  }
+}]]></component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0120903942473105" />
+      <entry key="MS500" value="1.4495468220939398" />
+      <entry key="S2" value="2.559987870079683" />
+      <entry key="S5" value="3.587529314647659" />
+      <entry key="S10" value="4.183086256386272" />
+      <entry key="S30" value="4.697807697007624" />
+      <entry key="S60" value="4.844774639149378" />
+      <entry key="M2" value="4.921322800491952" />
+      <entry key="M5" value="4.968269388594955" />
+      <entry key="M10" value="4.984091046507867" />
+      <entry key="M15" value="4.989384304699438" />
+      <entry key="M30" value="4.994687282479141" />
+      <entry key="H1" value="4.997342422510631" />
+      <entry key="H2" value="4.998670906415265" />
+      <entry key="H4" value="4.999335376977884" />
+      <entry key="D1" value="4.999889218907173" />
+      <entry key="W1" value="4.999984173870249" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9575754137687525" />
+      <entry key="MS500" value="1.433849558268803" />
+      <entry key="S2" value="2.551868849528478" />
+      <entry key="S5" value="3.5824561656749747" />
+      <entry key="S10" value="4.1799920486873345" />
+      <entry key="S30" value="4.69661177957443" />
+      <entry key="S60" value="4.844152918542008" />
+      <entry key="M2" value="4.9210057299413945" />
+      <entry key="M5" value="4.9681410340003636" />
+      <entry key="M10" value="4.984026611762338" />
+      <entry key="M15" value="4.98934129076343" />
+      <entry key="M30" value="4.994665746734365" />
+      <entry key="H1" value="4.997331647433291" />
+      <entry key="H2" value="4.99866551707401" />
+      <entry key="H4" value="4.999332681856441" />
+      <entry key="D1" value="4.999888769657639" />
+      <entry key="W1" value="4.999984109690211" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 4
+}</component>
+  <component name="ProjectId" id="3L2wSk8HqP5ZJWchATbOpxJLcp7" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/support-projects/Almailem/Spectro/WithOutKafka/Amghara/TransactionService",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm"
+  }
+}]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-20b81b3600b3-intellij.indexing.shared.core-IU-263.8311.190" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="a2edcb6a-9c43-4f2d-aba0-8173923c8c8f" name="Changes" comment="" />
+      <created>1792665472144</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1792665472144</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="amg_without kafka" />
+    <option name="LAST_COMMIT_MESSAGE" value="amg_without kafka" />
+  </component>
+</project>
