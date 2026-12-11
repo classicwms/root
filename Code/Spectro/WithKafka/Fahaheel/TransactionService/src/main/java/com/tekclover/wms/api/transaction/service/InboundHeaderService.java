@@ -1783,9 +1783,12 @@ public class InboundHeaderService extends BaseService {
                     itemBinReqList.add(itemBinReq);
                 }
                     if (!itemBinReqList.isEmpty()) {
-                        WarehouseApiResponse itemBinResponse = mastersService.pushItemBin(itemBinReqList);
-                        log.info("ItemBin Response : {}", itemBinResponse);
-
+                        try {
+                            WarehouseApiResponse itemBinResponse = mastersService.pushItemBin(itemBinReqList);
+                            log.info("ItemBin Response : {}", itemBinResponse);
+                        } catch (Exception e) {
+                            log.info("SetItemBin throwing the error : {} ", e.getMessage());
+                        }
                 }
             } catch (Exception e) {
                 log.error("Exception while pushing ItemBin to Masters: " + e.toString());
