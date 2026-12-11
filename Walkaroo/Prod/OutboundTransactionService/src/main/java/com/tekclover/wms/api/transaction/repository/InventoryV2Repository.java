@@ -5732,7 +5732,7 @@ public interface InventoryV2Repository extends PagingAndSortingRepository<Invent
             "(COALESCE(:itemCode, null) IS NULL OR (ITM_CODE IN (:itemCode))) and \n" +
             "(COALESCE(:binClassId, null) IS NULL OR (BIN_CL_ID IN (:binClassId))) and\n" +
             "(COALESCE(:stockTypeId, null) IS NULL OR (STCK_TYP_ID IN (:stockTypeId))) and \n" +
-            "is_deleted = 0 and (INV_QTY > 0) order by BIN_CL_ID, REF_FIELD_10 \n", nativeQuery = true)
+            "is_deleted = 0 and MTO_NUMBER IS NULL and INV_QTY > 0 order by BIN_CL_ID, REF_FIELD_10, ST_BIN \n", nativeQuery = true)
     public List<InventoryV2> getInventoryFFM(@Param("companyCodeId") String companyCodeId,
                                              @Param("plantId") String plantId,
                                              @Param("languageId") String languageId,
@@ -5762,7 +5762,7 @@ public interface InventoryV2Repository extends PagingAndSortingRepository<Invent
             "(COALESCE(:itemCode, null) IS NULL OR (ITM_CODE IN (:itemCode))) and \n" +
             "(COALESCE(:binClassId, null) IS NULL OR (BIN_CL_ID IN (:binClassId))) and\n" +
             "(COALESCE(:stockTypeId, null) IS NULL OR (STCK_TYP_ID IN (:stockTypeId))) and \n" +
-            "is_deleted = 0 and (INV_QTY > 0) order by BIN_CL_ID, REF_FIELD_10 \n", nativeQuery = true)
+            "is_deleted = 0 and MTO_NUMBER IS NULL and (INV_QTY > 0) order by BIN_CL_ID, REF_FIELD_10 \n", nativeQuery = true)
     public List<InventoryV2> getInventoryOFFM(@Param("companyCodeId") String companyCodeId,
                                              @Param("plantId") String plantId,
                                              @Param("languageId") String languageId,
@@ -5815,7 +5815,7 @@ public interface InventoryV2Repository extends PagingAndSortingRepository<Invent
 //                                           @Param("itemCode") List<String> itemCode,
 //                                           @Param("storageBin") List<String> storageBin);
 
-    @Query(value = "select * from tblinventory where ref_field_4 > 0 and bin_cl_id in (1,10) and " +
+    @Query(value = "select * from tblinventory where ref_field_4 > 0 and bin_cl_id in (1,8,10) and " +
             "inv_id in (select max(inv_id) from tblinventory where is_deleted = 0 group by barcode_id, itm_code) and " +
             "barcode_id = :barcodeId and c_id = :companyCodeId and lang_id = :languageId and " +
             "plant_id = :plantId and wh_id = :warehouseId  ", nativeQuery = true)

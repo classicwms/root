@@ -1859,7 +1859,7 @@ public class GrLineService extends BaseService {
                 String sqlState = sqlException.getSQLState();
                 if ("08S01".equals(sqlState)
                         || "HYT00".equals(sqlState)
-                        || "HYT01".equals(sqlState)) {
+                        || "HYT01".equals(sqlState) || "HY008".equals(sqlState)) {
                     return true;
                 }
             }
