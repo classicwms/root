@@ -1930,8 +1930,12 @@ public class InhouseTransferHeaderService extends BaseService {
         itemBinReqList.add(itemBinReq);
 
         if (!itemBinReqList.isEmpty()) {
-            WarehouseApiResponse itemBinResponse = mastersService.pushItemBin(itemBinReqList);
-            log.info("ItemBin Response : {}", itemBinResponse);
+            try {
+                WarehouseApiResponse itemBinResponse = mastersService.pushItemBin(itemBinReqList);
+                log.info("ItemBin Response : {}", itemBinResponse);
+            } catch (Exception e) {
+                log.info("SetItemBin Throwing Error : {} ", e.getMessage());
+            }
         }
     }
 
