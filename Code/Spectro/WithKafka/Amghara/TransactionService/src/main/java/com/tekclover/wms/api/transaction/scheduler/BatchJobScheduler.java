@@ -21,16 +21,18 @@ public class BatchJobScheduler {
     //-------------------------------------------------------------------------------------------
 
 //    @Scheduled(fixedDelay = 20000)
-    public void scheduleJob() throws InterruptedException, InvocationTargetException, IllegalAccessException, ParseException {
-
-        CompletableFuture<WarehouseApiResponse> inboundOrder = scheduleAsyncService.processInboundOrder();
-        CompletableFuture<WarehouseApiResponse> perpetualStockCountOrder = scheduleAsyncService.processPerpetualStockCountOrder();
-        CompletableFuture<WarehouseApiResponse> stockAdjustmentOrder = scheduleAsyncService.processStockAdjustmentOrder();
-        CompletableFuture<WarehouseApiResponse> inboundFailedOrder = scheduleAsyncService.processInboundFailedOrder();
-    }
+//    public void scheduleJob() throws InterruptedException, InvocationTargetException, IllegalAccessException, ParseException {
+//
+//        CompletableFuture<WarehouseApiResponse> inboundOrder = scheduleAsyncService.processInboundOrder();
+//        CompletableFuture<WarehouseApiResponse> perpetualStockCountOrder = scheduleAsyncService.processPerpetualStockCountOrder();
+//        CompletableFuture<WarehouseApiResponse> stockAdjustmentOrder = scheduleAsyncService.processStockAdjustmentOrder();
+//        CompletableFuture<WarehouseApiResponse> inboundFailedOrder = scheduleAsyncService.processInboundFailedOrder();
+//    }
 
     @Scheduled(fixedDelay = 20000)
     public void scheduleJobV2() throws InterruptedException, InvocationTargetException, IllegalAccessException, ParseException {
         CompletableFuture<WarehouseApiResponse> inboundOrderV2 = scheduleAsyncService.processInboundOrder();
+        CompletableFuture<WarehouseApiResponse> perpetualStockCountOrder = scheduleAsyncService.processPerpetualStockCountOrder();
+        CompletableFuture<WarehouseApiResponse> stockAdjustmentOrder = scheduleAsyncService.processStockAdjustmentOrder();
     }
 }

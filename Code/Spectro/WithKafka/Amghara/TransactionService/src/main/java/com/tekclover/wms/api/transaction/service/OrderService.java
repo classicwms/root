@@ -367,6 +367,7 @@ public class OrderService {
 	 * @return
 	 */
 	public CycleCountHeader createCycleCountOrder(CycleCountHeader cycleCountHeader) {
+		cycleCountHeader.setProcessedStatusId(1L);
 		CycleCountHeader dbCycleCountHeader = cycleCountHeaderRepository.save(cycleCountHeader);
 		log.info("Cycle Count Order Processing Kafka published---------------------> {} ", cycleCountHeader);
 		producerService.cycleCountOrderProcessingEvent(new CycleCountOrderEvent(cycleCountHeader));

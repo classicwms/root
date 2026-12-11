@@ -243,7 +243,7 @@ public class TransactionService extends BaseService {
     // PerpetualCount
     public WarehouseApiResponse processPerpetualStockCountOrder() throws ParseException {
         WarehouseApiResponse warehouseApiResponse = new WarehouseApiResponse();
-            List<CycleCountHeader> scpList = cycleCountHeaderRepository.findTopByProcessedStatusIdAndStockCountTypeOrderByOrderReceivedOn(0L, "PERPETUAL");
+            List<CycleCountHeader> scpList = cycleCountHeaderRepository.findTopByProcessedStatusIdAndStockCountTypeOrderByOrderReceivedOn(400L, "PERPETUAL");
         log.info("PerpetualStockCount List Size is {}", scpList.size());
 
         // Update Processed StatusId =1
