@@ -897,7 +897,7 @@ public class OutboundOrderProcessingService extends BaseService {
             producerService.sendPickupHeaderV2Event(new PickupHeaderV2Event(pickupHeaderV2List));
             log.info("PickupHeader Batch All Save Process Completed----> " + pickupHeaderV2List.size());
 
-            sendPushNotification(preOutboundNo, warehouseId);
+    //            sendPushNotification(preOutboundNo, warehouseId);
         } catch (Exception e) {
             log.error("create PickupHeader error : " + e);
             throw e;
