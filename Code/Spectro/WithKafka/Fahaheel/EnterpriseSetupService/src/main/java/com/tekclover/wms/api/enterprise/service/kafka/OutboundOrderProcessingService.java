@@ -946,7 +946,7 @@ public class OutboundOrderProcessingService extends BaseService {
         try {
             List<IKeyValuePair> notification = pickupHeaderV2Repository
                     .findPushNotificationStatusByPreOutboundNo(preOutboundNo, warehouseId);
-
+            log.info("Lit of size for notification :{}", notification.size());
             if (notification != null) {
                 for (IKeyValuePair pickupHeaderV2 : notification) {
                     List<String> deviceToken = pickupHeaderV2Repository.getDeviceToken(pickupHeaderV2.getAssignPicker(),

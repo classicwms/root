@@ -33,6 +33,8 @@ public class ConsumerService {
     private PreOutboundHeaderService preOutboundHeaderService;
     @Autowired
     private OutboundOrderV2Repository outboundOrderV2Repository;
+    @Autowired
+    private OutboundOrderProcessingService outboundOrderProcessingService;
 
 
     // OutboundOrder Process
@@ -135,6 +137,9 @@ public class ConsumerService {
         try {
             log.info("PickupHeader Save Consumer received message: {}", event);
             pickupHeaderV2Repository.saveAll(event.getPickupHeaderV2List());
+            log.info("Notification Process Started ");
+            outboundOrderProcessingService.sendPushNotification(event.getPickupHeaderV2List().get(0).getPreOutboundNo(), event.getPickupHeaderV2List().get(0).getWarehouseId());
+            log.info("Notification Process Completed ");
         } catch (Exception e) {
             log.info("Exception thrwoing in PickupHeader Save : {} ", e.getMessage());
         }

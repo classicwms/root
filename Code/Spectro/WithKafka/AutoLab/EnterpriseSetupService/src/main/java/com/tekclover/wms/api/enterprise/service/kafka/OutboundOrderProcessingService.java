@@ -948,10 +948,12 @@ public class OutboundOrderProcessingService extends BaseService {
             List<IKeyValuePair> notification = pickupHeaderV2Repository
                     .findPushNotificationStatusByPreOutboundNo(preOutboundNo, warehouseId);
 
+            log.info("PreOutbound No : {} , WarehouseId : {}", preOutboundNo, warehouseId);
             if (notification != null) {
                 for (IKeyValuePair pickupHeaderV2 : notification) {
                     List<String> deviceToken = pickupHeaderV2Repository.getDeviceToken(pickupHeaderV2.getAssignPicker(),
                             pickupHeaderV2.getWarehouseId());
+                    log.info("Notification token  : {}", deviceToken);
                     if (deviceToken != null && !deviceToken.isEmpty()) {
                         String title = "PICKING";
                         String message = pickupHeaderV2.getRefDocType() + " ORDER - " + pickupHeaderV2.getRefDocNumber()
