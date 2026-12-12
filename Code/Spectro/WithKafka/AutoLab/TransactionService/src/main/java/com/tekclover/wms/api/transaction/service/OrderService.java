@@ -483,7 +483,7 @@ public class OrderService {
 	public OutboundOrderV2 createOutboundOrdersV2(OutboundOrderV2 newOutboundOrder) throws ParseException {
 //		OutboundOrderV2 dbOutboundOrder = outboundOrderV2Repository.findByRefDocumentNoAndProcessedStatusIdOrderByOrderReceivedOn(newOutboundOrder.getOrderId(), 0L);
 //		OutboundOrderV2 dbOutboundOrder = getOBOrderByIdV2(newOutboundOrder.getOrderId());
-		newOutboundOrder.setProcessedStatusId(1L);
+		newOutboundOrder.setProcessedStatusId(0L);
 		OutboundOrderV2 dbOutboundOrder = outboundOrderV2Repository.
 				findByRefDocumentNoAndOutboundOrderTypeID(newOutboundOrder.getOrderId(), newOutboundOrder.getOutboundOrderTypeID());
 		if(dbOutboundOrder != null) {
@@ -492,8 +492,8 @@ public class OrderService {
 
 		newOutboundOrder.setUpdatedOn(new Date());
 		OutboundOrderV2 outboundOrder = outboundOrderV2Repository.save(newOutboundOrder);
-		log.info("Outbound Order Processing Kafka published---------------------> {} ", newOutboundOrder);
-		producerService.outboundOrderProcessingEvent(new OutboundOrderEvent(outboundOrder));
+//		log.info("Outbound Order Processing Kafka published---------------------> {} ", newOutboundOrder);
+//		producerService.outboundOrderProcessingEvent(new OutboundOrderEvent(outboundOrder));
 		return outboundOrder;
 	}
 
