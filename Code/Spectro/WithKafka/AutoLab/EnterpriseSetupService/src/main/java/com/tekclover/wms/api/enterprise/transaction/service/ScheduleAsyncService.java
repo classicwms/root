@@ -30,7 +30,7 @@ public class ScheduleAsyncService {
     public CompletableFuture<WarehouseApiResponse> processNonPickListOutboundOrder() throws InterruptedException, InvocationTargetException, IllegalAccessException, ParseException {
 
         log.info("Non PickList Order Schedule Processing");
-        List<OutboundOrderV2> sqlOutboundList = outboundOrderV2Repository.findOutboundOrderNonPickList(400L, WAREHOUSE_ID_200);
+        List<OutboundOrderV2> sqlOutboundList = outboundOrderV2Repository.findOutboundOrderNonPickList(0L, WAREHOUSE_ID_200);
         WarehouseApiResponse outboundOrder = transactionService.processOutboundOrder(sqlOutboundList);
         return CompletableFuture.completedFuture(outboundOrder);
 
@@ -48,7 +48,7 @@ public class ScheduleAsyncService {
     public CompletableFuture<WarehouseApiResponse> processPickListOutboundOrder() throws InterruptedException, InvocationTargetException, IllegalAccessException, ParseException {
 
         log.info("PickList Order Schedule Processing ------------> ");
-        List<OutboundOrderV2> sqlOutboundList = outboundOrderV2Repository.findOutboundOrderPickList(400L, WAREHOUSE_ID_200);
+        List<OutboundOrderV2> sqlOutboundList = outboundOrderV2Repository.findOutboundOrderPickList(0L, WAREHOUSE_ID_200);
         WarehouseApiResponse outboundOrder = transactionService.processOutboundOrder(sqlOutboundList);
         return CompletableFuture.completedFuture(outboundOrder);
     }
