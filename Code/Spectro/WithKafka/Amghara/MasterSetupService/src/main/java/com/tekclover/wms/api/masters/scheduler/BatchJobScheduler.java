@@ -56,16 +56,15 @@ public class BatchJobScheduler {
 
     //-------------------------------------------------------------------------------------------
 
-    List<ImBasicData1V2> inboundItemList = null;
+
     List<BusinessPartnerV2> inboundCustomerList = null;
     static CopyOnWriteArrayList<ImBasicData1V2> spList = null;            // Inbound List
     static CopyOnWriteArrayList<BusinessPartnerV2> spCustomerList = null;    // Customer List
 
     @Scheduled(fixedDelay = 30000)
     public void processInboundOrder() throws IllegalAccessException, InvocationTargetException, ParseException, MessagingException, IOException {
-        if (inboundItemList == null || inboundItemList.isEmpty()) {
+        List<ImBasicData1V2> inboundItemList = new ArrayList<>();
             List<Item> sqlInboundList = itemMasterRepository.findByProcessedStatusIdOrderByOrderReceivedOn(0L);
-            inboundItemList = new ArrayList<>();
             for (Item item : sqlInboundList) {
                 ImBasicData1V2 imBasicData1 = new ImBasicData1V2();
 
@@ -109,20 +108,16 @@ public class BatchJobScheduler {
 
                 inboundItemList.add(imBasicData1);
             }
-            spList = new CopyOnWriteArrayList<ImBasicData1V2>(inboundItemList);
-            log.info("There is no Item Master record found to process (sql) ...Waiting..");
-        }
 
         if (inboundItemList != null) {
             log.info("Latest Item Master found: " + inboundItemList);
-            for (ImBasicData1V2 inbound : spList) {
+            for (ImBasicData1V2 inbound : inboundItemList) {
                 try {
                     log.info("Imbasic Data 1 sku : " + inbound.getItemCode());
                     ImBasicData1V2 inboundItemMaster = masterOrderService.processItemMasterReceived(inbound);
                     if (inboundItemMaster != null) {
                         // Updating the Processed Status
                         masterOrderService.updateProcessedItemMaster(inbound.getCompanyCodeId(), inbound.getPlantId(), inbound.getItemCode(), inbound.getManufacturerName(), 10L);
-                        inboundItemList.remove(inbound);
                     }
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -159,7 +154,6 @@ public class BatchJobScheduler {
                     //============================================================================================
 
                     masterOrderService.createInboundIntegrationLog(inbound);
-                    inboundItemList.remove(inbound);
                 }
             }
         }
