@@ -2411,14 +2411,14 @@ public class GrLineService extends BaseService {
 //                }
                 log.info("BinClassId : " + binClassId);
 
-                List<IInventoryImpl> stBinInventoryList = inventoryService.getInventoryForPutAwayCreate(companyCode, plantId, languageId, warehouseId,
+                List<String> inventoryStorageBinList = inventoryV2Repository.getStorageBinForPutAway(companyCode, plantId, languageId, warehouseId,
                         itemCode, createdGRLine.getManufacturerName(), binClassId);
-                log.info("stBinInventoryList -----------> : " + stBinInventoryList.size());
+                log.info("stBinInventoryList -----------> : " + inventoryStorageBinList.size());
 
-                List<String> inventoryStorageBinList = null;
-                if (stBinInventoryList != null && !stBinInventoryList.isEmpty()) {
-                    inventoryStorageBinList = stBinInventoryList.stream().map(IInventoryImpl::getStorageBin).collect(Collectors.toList());
-                }
+//                List<String> inventoryStorageBinList = null;
+//                if (stBinInventoryList != null && !stBinInventoryList.isEmpty()) {
+//                    inventoryStorageBinList = stBinInventoryList.stream().map(IInventoryImpl::getStorageBin).collect(Collectors.toList());
+//                }
                 log.info("Inventory StorageBin List: " + inventoryStorageBinList);
 
                 if (createdGRLine.getInterimStorageBin() != null) {                         //Direct Stock Receipt - Fixed Bin - Inbound OrderTypeId - 5
@@ -2469,9 +2469,9 @@ public class GrLineService extends BaseService {
 //                }
 
                 if (createdGRLine.getInterimStorageBin() == null && putAwayHeader.getProposedStorageBin() == null) {
-                    if (stBinInventoryList != null) {
+                    if (inventoryStorageBinList != null) {
                         log.info("BinClassId : " + binClassId);
-                        if (inventoryStorageBinList != null && !inventoryStorageBinList.isEmpty()) {
+                        if (!inventoryStorageBinList.isEmpty()) {
                             if(createdGRLine.getQuantityType().equalsIgnoreCase("A")) {
                                 storageBinPutAway.setBinClassId(binClassId);
                                 storageBinPutAway.setStorageBin(inventoryStorageBinList);
@@ -2519,7 +2519,7 @@ public class GrLineService extends BaseService {
 
                 //Last Picked Bin as Proposed Bin If it is empty
                 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-                if (putAwayHeader.getProposedStorageBin() == null && (stBinInventoryList == null || stBinInventoryList.isEmpty())) {
+                if (putAwayHeader.getProposedStorageBin() == null && (inventoryStorageBinList == null || inventoryStorageBinList.isEmpty())) {
 
 //                    List<PickupLineV2> pickupLineList = pickupLineService.getPickupLineForLastBinCheckV2(companyCode, plantId, languageId, warehouseId, itemCode, createdGRLine.getManufacturerName());
                     PickupLineV2 pickupLineList = pickupLineService.getPickupLineForLastBinCheck(companyCode, plantId, languageId, warehouseId, itemCode, createdGRLine.getManufacturerName());
@@ -2551,7 +2551,7 @@ public class GrLineService extends BaseService {
 
                 //Propose Empty Bin if Last picked bin is unavailable
                 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-                if (putAwayHeader.getProposedStorageBin() == null && (stBinInventoryList == null || stBinInventoryList.isEmpty())) {
+                if (putAwayHeader.getProposedStorageBin() == null && (inventoryStorageBinList == null || inventoryStorageBinList.isEmpty())) {
                     // If ST_BIN value is null
                     // Validate if ACCEPT_QTY is not null and DAMAGE_QTY is NULL,
                     // then pass WH_ID in STORAGEBIN table and fetch ST_BIN values for STATUS_ID=EMPTY.
