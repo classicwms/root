@@ -3564,9 +3564,9 @@ public class AlmailemSparkService {
             }
 
             if (!conditions.isEmpty()) {
-                sqlQuery += " WHERE REF_FIELD_4 > 0 AND inv_id in (select max(inv_id) from tblinventory  group by itm_code,mfr_name,st_bin,plant_id,wh_id,c_id,lang_id) AND " + String.join(" AND ", conditions);
+                sqlQuery += " WHERE is_deleted = 0 AND REF_FIELD_4 > 0 AND inv_id in (select max(inv_id) from tblinventory where is_deleted = 0 group by itm_code,mfr_name,st_bin,plant_id,wh_id,c_id,lang_id) AND " + String.join(" AND ", conditions);
             } else {
-                sqlQuery += " WHERE REF_FIELD_4 > 0 AND inv_id in (select max(inv_id) from tblinventory  group by itm_code,mfr_name,st_bin,plant_id,wh_id,c_id,lang_id)";
+                sqlQuery += " WHERE is_deleted = 0 AND REF_FIELD_4 > 0 AND inv_id in (select max(inv_id) from tblinventory where is_deleted = 0 group by itm_code,mfr_name,st_bin,plant_id,wh_id,c_id,lang_id)";
             }
 
             Dataset<Row> data =  spark.read()
