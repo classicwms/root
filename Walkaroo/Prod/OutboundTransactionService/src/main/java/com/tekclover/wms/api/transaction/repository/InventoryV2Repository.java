@@ -2104,7 +2104,7 @@ public interface InventoryV2Repository extends PagingAndSortingRepository<Invent
             "(COALESCE(:warehouseId, null) IS NULL OR (iv.wh_id = :warehouseId)) and \n" +
             "(COALESCE(:barcodeId, null) IS NULL OR (iv.BARCODE_ID = :barcodeId)) and \n" +
             "(COALESCE(:itemCode, null) IS NULL OR (iv.ITM_CODE = :itemCode)) and \n" +
-            "iv.is_deleted = 0", nativeQuery = true
+            "iv.is_deleted = 0 order by iv.INV_ID desc", nativeQuery = true
     )
     public IInventoryImpl findInventoryForReversal(@Param("companyCodeId") String companyCodeId,
                                                          @Param("languageId") String languageId,
