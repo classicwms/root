@@ -524,9 +524,9 @@ public class InboundOrderService extends BaseService {
             inboundLine.setSourceCompanyCode(preInboundHeader.getSourceCompanyCode());
             inboundLine.setSourceBranchCode(preInboundHeader.getSourceBranchCode());
 
-            statusDescription = stagingLineV2Repository.getStatusDescription(24L, preInboundHeader.getLanguageId());
-            inboundLine.setStatusId(24L);
-            inboundLine.setStatusDescription(statusDescription);
+//            statusDescription = stagingLineV2Repository.getStatusDescription(24L, preInboundHeader.getLanguageId());
+//            inboundLine.setStatusId(24L);
+//            inboundLine.setStatusDescription(statusDescription);
             inboundLine.setDeletionIndicator(0L);
             inboundLine.setCreatedBy(preInboundHeader.getCreatedBy());
             inboundLine.setCreatedOn(preInboundHeader.getCreatedOn());
