@@ -2149,7 +2149,8 @@ public class WarehouseService extends BaseService {
 			apiHeader.setCustomerType("TRANSVERSE");								//HardCoded
 			apiHeader.setOrderReceivedOn(new Date());
 			apiHeader.setTargetCompanyCode(soHeader.getTargetCompanyCode());
-			apiHeader.setTargetBranchCode(soHeader.getTargetBranchCode());
+			//apiHeader.setTargetBranchCode(soHeader.getTargetBranchCode());	// Commented out coz targetBranchCode is sent in StoreID as per request body
+			apiHeader.setTargetBranchCode(soHeader.getStoreID());
 
 			try {
 				Date date = DateUtils.convertStringToDate2(soHeader.getRequiredDeliveryDate());
