@@ -1823,7 +1823,7 @@ public class InboundHeaderService extends BaseService {
 	/**
 	 * 
 	 */
-	@Scheduled(fixedDelay = 15000)
+//	@Scheduled(fixedDelay = 15000)
 	private void scheduleInboundLinePartialConfirmation() {
 		log.info("-----scheduleInboundLinePartialConfirmation--1-->: ");
         List<InboundLinePartialConfirm> inboundLinePartialConfirmList = inboundLinePartialConfirmRepository
