@@ -21,6 +21,7 @@ import com.tekclover.wms.api.transaction.model.inbound.inventory.v2.IInventoryIm
 import com.tekclover.wms.api.transaction.repository.*;
 import org.hibernate.exception.LockAcquisitionException;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.expression.ParseException;
@@ -5726,116 +5727,121 @@ public class OutboundLineService extends BaseService {
 
         log.info("dcReversalRequestList -----> {}", dcReversalRequestList);
 
-        for (DCReversalRequest dcReversalRequest : dcReversalRequestList) {
+        try {
+            for (DCReversalRequest dcReversalRequest : dcReversalRequestList) {
 
-            if (dcReversalRequest.getRefDocNo() == null) {
-                throw new BadRequestException("Atleast Provide RefDocNo to Continue Reversal Process");
+                if (dcReversalRequest.getRefDocNo() == null) {
+                    throw new BadRequestException("Atleast Provide RefDocNo to Continue Reversal Process");
+                }
+
+                // PreOutboundHeader
+                preOutboundHeaderV2Repository.updatePreOutboundHeaderStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
+                        getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), 1L, REVERSED);
+                log.info("----updatePreOutboundHeaderStatusV3----->: ");
+
+                preOutboundLineV2Repository.updatePreOutboundLineStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
+                        getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
+                        1L, REVERSED);
+                log.info("----updatePreOutboundLineStatusV3----->: ");
+
+                //----------------------------------------------
+                outboundHeaderV2Repository.updateOutboundHeaderReversal(COMPANY_CODE, dcReversalRequest.getPlantId(),
+                        getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(),
+                        1L, REVERSED);
+                log.info("----updateOutboundHeaderStatusV3----->: ");
+
+                outboundLineV2Repository.updateOutboundLineStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
+                        getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
+                        1L, REVERSED);
+                log.info("----updateOutboundLineStatusV3----->: ");
+
+                //----------------------------------------------
+                orderManagementHeaderV2Repository.updateOrderManagementHeaderStatusForReversalV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
+                        getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), 1L, REVERSED);
+                log.info("----updateOrderManagementHeaderStatusForReversalV3----->: ");
+
+                orderManagementLineV2Repository.updateOrderManagementLineStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
+                        getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
+                        1L, REVERSED);
+                log.info("----updateOrderManagementLineStatusV3----->: ");
+
+                //----------------------------------------------
+                pickupHeaderV2Repository.updatePickupHeaderStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
+                        getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
+                        1L, REVERSED);
+                log.info("----updatePickupHeaderForReversalV3----->: ");
+
+                pickupLineV2Repository.updatePickupLineStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
+                        getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
+                        1L, REVERSED);
+                log.info("----updatePickupLineStatusV3----->: ");
+
+                //----------------------------------------------
+                qualityHeaderV2Repository.updateQualityHeaderStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
+                        getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), 1L, REVERSED);
+                log.info("----updateQualityHeaderStatusV3----->: ");
+
+                qualityLineV2Repository.updateQualityLineStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
+                        getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
+                        1L, REVERSED);
+                log.info("----updateQualityLineStatus----->: ");
+
+                /**
+                 * Inventory updation logic
+                 * 11-06-2025
+                 * Aakash Vinayak
+                 */
+                IInventoryImpl inventoryForReversal = inventoryV2Repository.findInventoryForReversal(COMPANY_CODE, getLanguageId(), dcReversalRequest.getPlantId(),
+                        dcReversalRequest.getWarehouseId(), dcReversalRequest.getBarCodeId(), dcReversalRequest.getItemCode(), 1L);
+
+                log.info("inventoryForReversal ----> {}", inventoryForReversal);
+
+                InventoryV2 inventoryV2 = new InventoryV2();
+                BeanUtils.copyProperties(inventoryForReversal, inventoryV2, CommonUtils.getNullPropertyNames(inventoryForReversal));
+
+                inventoryV2.setInventoryQuantity(1.0);
+                inventoryV2.setReferenceField4(1.0);
+                inventoryV2.setBarcodeId(inventoryForReversal.getBarcodeId());
+                inventoryV2.setItemCode(inventoryForReversal.getItemCode());
+                inventoryV2.setPackBarcodes(inventoryForReversal.getPackBarcodes());
+                inventoryV2.setStorageBin(inventoryForReversal.getStorageBin());
+                inventoryV2.setReferenceField3(inventoryForReversal.getReferenceField3());
+                inventoryV2.setReferenceField9(inventoryForReversal.getReferenceField9());
+                inventoryV2.setReferenceField10(inventoryForReversal.getReferenceField10());
+                inventoryV2.setManufacturerCode(inventoryForReversal.getManufacturerCode());
+                inventoryV2.setCompanyCodeId(inventoryForReversal.getCompanyCodeId());
+                inventoryV2.setCompanyDescription(inventoryForReversal.getCompanyDescription());
+                inventoryV2.setPlantId(inventoryForReversal.getPlantId());
+                inventoryV2.setPlantDescription(inventoryForReversal.getPlantDescription());
+                inventoryV2.setWarehouseId(inventoryForReversal.getWarehouseId());
+                inventoryV2.setWarehouseDescription(inventoryForReversal.getWarehouseDescription());
+                inventoryV2.setMaterialNo(inventoryForReversal.getMaterialNo());
+                inventoryV2.setPriceSegment(inventoryForReversal.getPriceSegment());
+                inventoryV2.setArticleNo(inventoryForReversal.getArticleNo());
+                inventoryV2.setGender(inventoryForReversal.getGender());
+                inventoryV2.setColor(inventoryForReversal.getColor());
+                inventoryV2.setSize(inventoryForReversal.getSize());
+                inventoryV2.setNoPairs(inventoryForReversal.getNoPairs());
+                inventoryV2.setStatusDescription(inventoryForReversal.getStatusDescription());
+                inventoryV2.setItemTypeDescription(inventoryForReversal.getItemTypeDescription());
+                inventoryV2.setManufacturerName(inventoryForReversal.getManufacturerName());
+                inventoryV2.setVariantCode(inventoryForReversal.getVariantCode());
+                inventoryV2.setVariantSubCode(inventoryForReversal.getVariantSubCode());
+                inventoryV2.setBatchSerialNumber(inventoryForReversal.getBatchSerialNumber());
+                inventoryV2.setStockTypeId(inventoryForReversal.getStockTypeId());
+                inventoryV2.setSpecialStockIndicatorId(inventoryForReversal.getSpecialStockIndicatorId());
+                inventoryV2.setStorageMethod(inventoryForReversal.getStorageMethod());
+                inventoryV2.setBinClassId(inventoryForReversal.getBinClassId());
+
+                inventoryV2.setCreatedBy("ADMIN");
+                inventoryV2.setCreatedOn(new Date());
+
+                inventoryV2Repository.save(inventoryV2);
+                log.info("inventoryV2 saved ----> {}", inventoryV2);
             }
-
-            // PreOutboundHeader
-            preOutboundHeaderV2Repository.updatePreOutboundHeaderStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
-                    getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), 1L, REVERSED);
-            log.info("----updatePreOutboundHeaderStatusV3----->: ");
-
-            preOutboundLineV2Repository.updatePreOutboundLineStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
-                    getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
-                    1L, REVERSED);
-            log.info("----updatePreOutboundLineStatusV3----->: ");
-
-            //----------------------------------------------
-            outboundHeaderV2Repository.updateOutboundHeaderReversal(COMPANY_CODE, dcReversalRequest.getPlantId(),
-                    getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(),
-                    1L, REVERSED);
-            log.info("----updateOutboundHeaderStatusV3----->: ");
-
-            outboundLineV2Repository.updateOutboundLineStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
-                    getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
-                    1L, REVERSED);
-            log.info("----updateOutboundLineStatusV3----->: ");
-
-            //----------------------------------------------
-            orderManagementHeaderV2Repository.updateOrderManagementHeaderStatusForReversalV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
-                    getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), 1L, REVERSED);
-            log.info("----updateOrderManagementHeaderStatusForReversalV3----->: ");
-
-            orderManagementLineV2Repository.updateOrderManagementLineStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
-                    getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
-                    1L, REVERSED);
-            log.info("----updateOrderManagementLineStatusV3----->: ");
-
-            //----------------------------------------------
-            pickupHeaderV2Repository.updatePickupHeaderStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
-                    getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
-                    1L, REVERSED);
-            log.info("----updatePickupHeaderForReversalV3----->: ");
-
-            pickupLineV2Repository.updatePickupLineStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
-                    getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
-                    1L, REVERSED);
-            log.info("----updatePickupLineStatusV3----->: ");
-
-            //----------------------------------------------
-            qualityHeaderV2Repository.updateQualityHeaderStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
-                    getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), 1L, REVERSED);
-            log.info("----updateQualityHeaderStatusV3----->: ");
-
-            qualityLineV2Repository.updateQualityLineStatusV3(COMPANY_CODE, dcReversalRequest.getPlantId(),
-                    getLanguageId(), dcReversalRequest.getWarehouseId(), dcReversalRequest.getRefDocNo(), dcReversalRequest.getItemCode(),
-                    1L, REVERSED);
-            log.info("----updateQualityLineStatus----->: ");
-
-            /**
-             * Inventory updation logic
-             * 11-06-2025
-             * Aakash Vinayak
-             */
-            IInventoryImpl inventoryForReversal = inventoryV2Repository.findInventoryForReversal(COMPANY_CODE, getLanguageId(), dcReversalRequest.getPlantId(),
-                    dcReversalRequest.getWarehouseId(), dcReversalRequest.getBarCodeId(), dcReversalRequest.getItemCode(), 1L);
-
-            log.info("inventoryForReversal ----> {}", inventoryForReversal);
-
-            InventoryV2 inventoryV2 = new InventoryV2();
-            BeanUtils.copyProperties(inventoryForReversal, inventoryV2, CommonUtils.getNullPropertyNames(inventoryForReversal));
-
-            inventoryV2.setInventoryQuantity(1.0);
-            inventoryV2.setReferenceField4(1.0);
-            inventoryV2.setBarcodeId(inventoryForReversal.getBarcodeId());
-            inventoryV2.setItemCode(inventoryForReversal.getItemCode());
-            inventoryV2.setPackBarcodes(inventoryForReversal.getPackBarcodes());
-            inventoryV2.setStorageBin(inventoryForReversal.getStorageBin());
-            inventoryV2.setReferenceField3(inventoryForReversal.getReferenceField3());
-            inventoryV2.setReferenceField9(inventoryForReversal.getReferenceField9());
-            inventoryV2.setReferenceField10(inventoryForReversal.getReferenceField10());
-            inventoryV2.setManufacturerCode(inventoryForReversal.getManufacturerCode());
-            inventoryV2.setCompanyCodeId(inventoryForReversal.getCompanyCodeId());
-            inventoryV2.setCompanyDescription(inventoryForReversal.getCompanyDescription());
-            inventoryV2.setPlantId(inventoryForReversal.getPlantId());
-            inventoryV2.setPlantDescription(inventoryForReversal.getPlantDescription());
-            inventoryV2.setWarehouseId(inventoryForReversal.getWarehouseId());
-            inventoryV2.setWarehouseDescription(inventoryForReversal.getWarehouseDescription());
-            inventoryV2.setMaterialNo(inventoryForReversal.getMaterialNo());
-            inventoryV2.setPriceSegment(inventoryForReversal.getPriceSegment());
-            inventoryV2.setArticleNo(inventoryForReversal.getArticleNo());
-            inventoryV2.setGender(inventoryForReversal.getGender());
-            inventoryV2.setColor(inventoryForReversal.getColor());
-            inventoryV2.setSize(inventoryForReversal.getSize());
-            inventoryV2.setNoPairs(inventoryForReversal.getNoPairs());
-            inventoryV2.setStatusDescription(inventoryForReversal.getStatusDescription());
-            inventoryV2.setItemTypeDescription(inventoryForReversal.getItemTypeDescription());
-            inventoryV2.setManufacturerName(inventoryForReversal.getManufacturerName());
-            inventoryV2.setVariantCode(inventoryForReversal.getVariantCode());
-            inventoryV2.setVariantSubCode(inventoryForReversal.getVariantSubCode());
-            inventoryV2.setBatchSerialNumber(inventoryForReversal.getBatchSerialNumber());
-            inventoryV2.setStockTypeId(inventoryForReversal.getStockTypeId());
-            inventoryV2.setSpecialStockIndicatorId(inventoryForReversal.getSpecialStockIndicatorId());
-            inventoryV2.setStorageMethod(inventoryForReversal.getStorageMethod());
-            inventoryV2.setBinClassId(inventoryForReversal.getBinClassId());
-
-            inventoryV2.setCreatedBy("ADMIN");
-            inventoryV2.setCreatedOn(new Date());
-
-            inventoryV2Repository.save(inventoryV2);
-            log.info("inventoryV2 saved ----> {}", inventoryV2);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new BadRequestException("dc Reversal error");
         }
 
         return dcReversalRequestList;
