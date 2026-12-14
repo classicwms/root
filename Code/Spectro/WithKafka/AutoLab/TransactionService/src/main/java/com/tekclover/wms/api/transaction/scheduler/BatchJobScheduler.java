@@ -18,6 +18,9 @@ public class BatchJobScheduler {
     @Autowired
     ScheduleAsyncService scheduleAsyncService;
 
+    @Autowired
+    GrLineService grLineService;
+
     //-------------------------------------------------------------------------------------------
 
     @Scheduled(fixedDelay = 20000)
@@ -29,4 +32,11 @@ public class BatchJobScheduler {
         CompletableFuture<WarehouseApiResponse> inboundFailedOrder = scheduleAsyncService.processInboundFailedOrder();
     }
 
+    @Scheduled(fixedDelay = 9000)
+    public void grLineSchedule() {
+        log.info("GrLine Schedule Started--------");
+        grLineService.schedulePostGRLineProcessV2();
+        log.info("GrLine Schedule Completed--------");
+
+    }
 }

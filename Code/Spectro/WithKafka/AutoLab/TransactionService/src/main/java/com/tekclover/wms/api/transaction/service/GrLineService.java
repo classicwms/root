@@ -1844,8 +1844,8 @@ public class GrLineService extends BaseService {
 	/**
 	 * 
 	 */
-    @Scheduled(fixedDelay = 9000)
-	private void schedulePostGRLineProcessV2() {
+//    @Scheduled(fixedDelay = 9000)
+    public void schedulePostGRLineProcessV2() {
 		log.info("Create PutawayHeader Schedule Initiated : " + new Date());
         int claimed = grLineV2Repository.claimGrLines();
         if (claimed == 0) {
