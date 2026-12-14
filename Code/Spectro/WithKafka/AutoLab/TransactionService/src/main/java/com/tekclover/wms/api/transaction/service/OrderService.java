@@ -199,15 +199,16 @@ public class OrderService {
 	public InboundOrderV2 createInboundOrdersV2(InboundOrderV2 newInboundOrderV2) {
 //		InboundOrderV2 dbInboundOrder = inboundOrderV2Repository.findByRefDocumentNoAndProcessedStatusIdOrderByOrderReceivedOn(newInboundOrderV2.getOrderId(),0L);
 //		InboundOrderV2 dbInboundOrder = getOrderByIdV2(newInboundOrderV2.getOrderId());
+		newInboundOrderV2.setProcessedStatusId(0L);
 		InboundOrderV2 dbInboundOrder = inboundOrderV2Repository.
 				findByRefDocumentNoAndInboundOrderTypeId(newInboundOrderV2.getOrderId(), newInboundOrderV2.getInboundOrderTypeId());
 		if(dbInboundOrder != null) {
 			throw new BadRequestException("Order is getting Duplicated");
 		}
 		InboundOrderV2 inboundOrderV2 = inboundOrderV2Repository.save(newInboundOrderV2);
-		log.info("Inbound Order published in kafka---------------------> {} ", newInboundOrderV2);
-		producerService.inboundOrderCreateEvent(new InboundOrderEvent(inboundOrderV2));
-		log.info("Inbound Order published in kafka successfully---------------------> {} ", newInboundOrderV2);
+//		log.info("Inbound Order published in kafka---------------------> {} ", newInboundOrderV2);
+//		producerService.inboundOrderCreateEvent(new InboundOrderEvent(inboundOrderV2));
+//		log.info("Inbound Order published in kafka successfully---------------------> {} ", newInboundOrderV2);
 		return inboundOrderV2;
 	}
 
@@ -370,10 +371,10 @@ public class OrderService {
 	 */
 	public CycleCountHeader createCycleCountOrder(CycleCountHeader cycleCountHeader) {
 
-		cycleCountHeader.setProcessedStatusId(1L);
+		cycleCountHeader.setProcessedStatusId(0L);
 		CycleCountHeader dbCycleCountHeader = cycleCountHeaderRepository.save(cycleCountHeader);
-		log.info("Cycle Count Order Processing Kafka published---------------------> {} ", cycleCountHeader);
-		producerService.cycleCountOrderProcessingEvent(new CycleCountOrderEvent(cycleCountHeader));
+//		log.info("Cycle Count Order Processing Kafka published---------------------> {} ", cycleCountHeader);
+//		producerService.cycleCountOrderProcessingEvent(new CycleCountOrderEvent(cycleCountHeader));
 		return dbCycleCountHeader;
 	}
 

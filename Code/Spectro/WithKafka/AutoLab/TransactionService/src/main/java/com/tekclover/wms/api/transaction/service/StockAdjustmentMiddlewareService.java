@@ -33,11 +33,11 @@ public class StockAdjustmentMiddlewareService extends BaseService {
     public StockAdjustment createStockAdjustment(StockAdjustment stockAdjustment) {
 
         if (stockAdjustment != null) {
-            stockAdjustment.setProcessedStatusId(1L);
+            stockAdjustment.setProcessedStatusId(0L);
             StockAdjustment createStockAdjustment = stockAdjustmentMiddlewareRepository.save(stockAdjustment);
             log.info("StockAdjustment Created: " + createStockAdjustment);
-            log.info("StockAdjustment Event sent to Kafka Topic: " + createStockAdjustment);
-            producerService.stockAdjustmentEvent(new StockAdjustmentEvent(createStockAdjustment));
+//            log.info("StockAdjustment Event sent to Kafka Topic: " + createStockAdjustment);
+//            producerService.stockAdjustmentEvent(new StockAdjustmentEvent(createStockAdjustment));
             return createStockAdjustment;
         }
         return null;

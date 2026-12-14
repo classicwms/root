@@ -151,119 +151,119 @@ public class ConsumerService {
         }
     }
 
-    @KafkaListener(topics = "inboundorder-create-topic-v1", groupId = "inboundorder-create-group-v1", containerFactory = "inboundOrderCreateListenerFactory")
-    public void consume(InboundOrderEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
-        try {
-            log.info("Inbound Order Create Event {} ", event);
-            inboundOrderService.inboundOrderProcess(event.getInboundOrderV2());
-        } catch (Exception e) {
-            int inboundOrder = inboundOrderV2Repository.updateProcessStatus(event.getInboundOrderV2().getOrderId(), 400L, new Date());
-            log.info("Inbound Order Failed status updated Count :{}", inboundOrder);
-            log.warn("Inbound order creation error throwing in kafka : {} ", e.getMessage());
-        }
-    }
+//    @KafkaListener(topics = "inboundorder-create-topic-v1", groupId = "inboundorder-create-group-v1", containerFactory = "inboundOrderCreateListenerFactory")
+//    public void consume(InboundOrderEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
+//        try {
+//            log.info("Inbound Order Create Event {} ", event);
+//            inboundOrderService.inboundOrderProcess(event.getInboundOrderV2());
+//        } catch (Exception e) {
+//            int inboundOrder = inboundOrderV2Repository.updateProcessStatus(event.getInboundOrderV2().getOrderId(), 400L, new Date());
+//            log.info("Inbound Order Failed status updated Count :{}", inboundOrder);
+//            log.warn("Inbound order creation error throwing in kafka : {} ", e.getMessage());
+//        }
+//    }
+//
+//    @KafkaListener(topics = "preinboundheader-save-topic-v1", groupId = "preinboundheader-save-group-v1", containerFactory = "preInboundHeaderSaveListenerFactory")
+//    public void consume(PreInboundHeaderSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
+//        try {
+//            log.info("PreInbound Header Save Event {} ", event);
+//            preInboundHeaderV2Repository.save(event.getPreInboundHeaderV2());
+//            log.info("PreInbound Header Save Event Completed {} ", event);
+//        } catch (Exception e) {
+//            log.warn("preinboundHeader Save Error in kafka :{}", e.getMessage());
+//        }
+//    }
+//
+//    @KafkaListener(topics = "inboundheader-save-topic-v1", groupId = "inboundheader-save-group-v1", containerFactory = "inboundHeaderSaveListenerFactory")
+//    public void consume(InboundHeaderSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
+//        try {
+//            log.info("Inbound Header Save Event {} ", event);
+//            inboundHeaderV2Repository.save(event.getInboundHeaderV2());
+//            log.info("Inbound Header Save Event Completed {} ", event);
+//        } catch (Exception e) {
+//            log.warn("Inbound Header save exception throwing {} ", e.getMessage());
+//        }
+//    }
+//
+//    @KafkaListener(topics = "stagingheader-save-topic-v1", groupId = "stagingheader-save-group-v1", containerFactory = "stagingHeaderSaveListenerFactory")
+//    public void consume(StagingHeaderSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
+//        try {
+//            log.info("Staging Header Save Event {} ", event);
+//            stagingHeaderV2Repository.save(event.getStagingHeader());
+//            log.info("Staging Header Save Event Completed {} ", event);
+//        } catch (Exception e) {
+//            log.warn("Exception throwing in staging header save {}", e.getMessage());
+//        }
+//    }
+//
+//
+//    @KafkaListener(topics = "preinboundline-save-topic-v1", groupId = "preinboundline-save-group-v1", containerFactory = "preInboundLineSaveListenerFactory")
+//    public void consume(PreInboundLineSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
+//        try {
+//            log.info("PreInbound Line Save Event {} ", event);
+//            preInboundLineV2Repository.saveAll(event.getPreInboundLineV2());
+//            log.info("PreInbound Line Save Event Completed {} ", event);
+//        } catch (Exception e) {
+//            log.warn("Exception throwing in preinboundline save {}", e.getMessage());
+//        }
+//    }
+//
+//    @KafkaListener(topics = "stagingline-save-topic-v1", groupId = "stagingline-save-group-v1", containerFactory = "stagingLineSaveListenerFactory")
+//    public void consume(StagingLineSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
+//        try {
+//            log.info("Staging Line Save Event {} ", event);
+//            stagingLineV2Repository.saveAll(event.getStagingLineEntityV2());
+//            log.info("Staging Line Save Event Completed {} ", event);
+//        } catch (Exception e) {
+//            log.warn("Exception throwing in staging line save : {} ", e.getMessage());
+//        }
+//    }
+//
+//    @KafkaListener(topics = "inboundline-save-topic-v1", groupId = "inboundline-save-group-v1", containerFactory = "inboundLineSaveListenerFactory")
+//    public void consume(InboundLineSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
+//        try {
+//            log.info("Inbound Line Save Event {} ", event);
+//            inboundLineV2Repository.saveAll(event.getInboundLineV2());
+//            log.info("Inbound Line Save Event Completed {} ", event);
+//            stagingLineService.updateStagingLineInOrderProcess(event.getInboundLineV2().get(0).getCompanyCode(), event.getInboundLineV2().get(0).getPlantId(),
+//                    event.getInboundLineV2().get(0).getLanguageId(), event.getInboundLineV2().get(0).getWarehouseId(), event.getInboundLineV2().get(0).getRefDocNumber(),
+//                    event.getInboundLineV2().get(0).getPreInboundNo());
+//        } catch (Exception e) {
+//            log.warn("Exception throwing in inbound line save {} ", e.getMessage());
+//        }
+//    }
+//
+//    @KafkaListener(topics = "grheader-save-topic-v1", groupId = "grheader-save-group-v1", containerFactory = "grHeaderSaveListenerFactory")
+//    public void consume(GrHeaderSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
+//        try {
+//            log.info("GR Header Save Event {} ", event);
+//            grHeaderV2Repository.save(event.getGrHeaderV2());
+//            log.info("GR Header Save Event Completed {} ", event);
+//        } catch (Exception e) {
+//            log.info("Gr Exception throw in kafka : {} ", e.getMessage());
+//        }
+//    }
+//
+//    @KafkaListener(topics = "directstockrecepit-save-topic-v1", groupId = "directstockrecepit-save-group-v1", containerFactory = "directStockRecepitListenerFactory")
+//    public void consumeDirectStockRecepit(InboundLineSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
+//        try {
+//            log.info("Direct Stock Recepit Save Event {} ", event);
+//            preInboundHeaderService.createPutAwayLine(event.getInboundLineV2());
+//            log.info("Direct Stock Recepit Save Event Completed {} ", event);
+//        } catch (Exception e) {
+//            log.info("Exception throw in Direct Stock Receipt {}", e.getMessage());
+//        }
+//    }
 
-    @KafkaListener(topics = "preinboundheader-save-topic-v1", groupId = "preinboundheader-save-group-v1", containerFactory = "preInboundHeaderSaveListenerFactory")
-    public void consume(PreInboundHeaderSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
-        try {
-            log.info("PreInbound Header Save Event {} ", event);
-            preInboundHeaderV2Repository.save(event.getPreInboundHeaderV2());
-            log.info("PreInbound Header Save Event Completed {} ", event);
-        } catch (Exception e) {
-            log.warn("preinboundHeader Save Error in kafka :{}", e.getMessage());
-        }
-    }
-
-    @KafkaListener(topics = "inboundheader-save-topic-v1", groupId = "inboundheader-save-group-v1", containerFactory = "inboundHeaderSaveListenerFactory")
-    public void consume(InboundHeaderSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
-        try {
-            log.info("Inbound Header Save Event {} ", event);
-            inboundHeaderV2Repository.save(event.getInboundHeaderV2());
-            log.info("Inbound Header Save Event Completed {} ", event);
-        } catch (Exception e) {
-            log.warn("Inbound Header save exception throwing {} ", e.getMessage());
-        }
-    }
-
-    @KafkaListener(topics = "stagingheader-save-topic-v1", groupId = "stagingheader-save-group-v1", containerFactory = "stagingHeaderSaveListenerFactory")
-    public void consume(StagingHeaderSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
-        try {
-            log.info("Staging Header Save Event {} ", event);
-            stagingHeaderV2Repository.save(event.getStagingHeader());
-            log.info("Staging Header Save Event Completed {} ", event);
-        } catch (Exception e) {
-            log.warn("Exception throwing in staging header save {}", e.getMessage());
-        }
-    }
-
-
-    @KafkaListener(topics = "preinboundline-save-topic-v1", groupId = "preinboundline-save-group-v1", containerFactory = "preInboundLineSaveListenerFactory")
-    public void consume(PreInboundLineSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
-        try {
-            log.info("PreInbound Line Save Event {} ", event);
-            preInboundLineV2Repository.saveAll(event.getPreInboundLineV2());
-            log.info("PreInbound Line Save Event Completed {} ", event);
-        } catch (Exception e) {
-            log.warn("Exception throwing in preinboundline save {}", e.getMessage());
-        }
-    }
-
-    @KafkaListener(topics = "stagingline-save-topic-v1", groupId = "stagingline-save-group-v1", containerFactory = "stagingLineSaveListenerFactory")
-    public void consume(StagingLineSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
-        try {
-            log.info("Staging Line Save Event {} ", event);
-            stagingLineV2Repository.saveAll(event.getStagingLineEntityV2());
-            log.info("Staging Line Save Event Completed {} ", event);
-        } catch (Exception e) {
-            log.warn("Exception throwing in staging line save : {} ", e.getMessage());
-        }
-    }
-
-    @KafkaListener(topics = "inboundline-save-topic-v1", groupId = "inboundline-save-group-v1", containerFactory = "inboundLineSaveListenerFactory")
-    public void consume(InboundLineSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
-        try {
-            log.info("Inbound Line Save Event {} ", event);
-            inboundLineV2Repository.saveAll(event.getInboundLineV2());
-            log.info("Inbound Line Save Event Completed {} ", event);
-            stagingLineService.updateStagingLineInOrderProcess(event.getInboundLineV2().get(0).getCompanyCode(), event.getInboundLineV2().get(0).getPlantId(),
-                    event.getInboundLineV2().get(0).getLanguageId(), event.getInboundLineV2().get(0).getWarehouseId(), event.getInboundLineV2().get(0).getRefDocNumber(),
-                    event.getInboundLineV2().get(0).getPreInboundNo());
-        } catch (Exception e) {
-            log.warn("Exception throwing in inbound line save {} ", e.getMessage());
-        }
-    }
-
-    @KafkaListener(topics = "grheader-save-topic-v1", groupId = "grheader-save-group-v1", containerFactory = "grHeaderSaveListenerFactory")
-    public void consume(GrHeaderSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
-        try {
-            log.info("GR Header Save Event {} ", event);
-            grHeaderV2Repository.save(event.getGrHeaderV2());
-            log.info("GR Header Save Event Completed {} ", event);
-        } catch (Exception e) {
-            log.info("Gr Exception throw in kafka : {} ", e.getMessage());
-        }
-    }
-
-    @KafkaListener(topics = "directstockrecepit-save-topic-v1", groupId = "directstockrecepit-save-group-v1", containerFactory = "directStockRecepitListenerFactory")
-    public void consumeDirectStockRecepit(InboundLineSaveEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
-        try {
-            log.info("Direct Stock Recepit Save Event {} ", event);
-            preInboundHeaderService.createPutAwayLine(event.getInboundLineV2());
-            log.info("Direct Stock Recepit Save Event Completed {} ", event);
-        } catch (Exception e) {
-            log.info("Exception throw in Direct Stock Receipt {}", e.getMessage());
-        }
-    }
-
-    @KafkaListener(topics = "cyclecountorder-processing-topic-v1", groupId = "cyclecountorder-processing-group-v1", containerFactory = "cycleCountOrderListenerFactory")
-    public void consume(CycleCountOrderEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
-        try {
-            log.info("Cycle Count Order Processing Event {} ", event);
-            inboundOrderService.cycleCountOrderProcess(event.getCycleCountHeader());
-        } catch (Exception e) {
-            log.info("CycleCount Order Exception throwing in kafka {} ", e.getMessage());
-        }
-    }
+//    @KafkaListener(topics = "cyclecountorder-processing-topic-v1", groupId = "cyclecountorder-processing-group-v1", containerFactory = "cycleCountOrderListenerFactory")
+//    public void consume(CycleCountOrderEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
+//        try {
+//            log.info("Cycle Count Order Processing Event {} ", event);
+//            inboundOrderService.cycleCountOrderProcess(event.getCycleCountHeader());
+//        } catch (Exception e) {
+//            log.info("CycleCount Order Exception throwing in kafka {} ", e.getMessage());
+//        }
+//    }
 
     @KafkaListener(topics = "stockadjustment-save-topic-v1", groupId = "stockadjustment-save-group-v1", containerFactory = "stockAdjustmentListenerFactory")
     public void consume(StockAdjustmentEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {
