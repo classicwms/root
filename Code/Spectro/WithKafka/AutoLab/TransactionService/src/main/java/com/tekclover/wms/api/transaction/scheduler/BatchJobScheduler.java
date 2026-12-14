@@ -37,6 +37,13 @@ public class BatchJobScheduler {
         log.info("GrLine Schedule Started--------");
         grLineService.schedulePostGRLineProcessV2();
         log.info("GrLine Schedule Completed--------");
+    }
+
+    @Scheduled(fixedDelay = 15000)
+    private void scheduleInboundLinePartialConfirmation() {
+        log.info("Partial Inbound Confirm Schedule Started ----------> ");
+        scheduleAsyncService.inboundPartialConfirm();
+        log.info("Partial Inbound Confirm Schedule Completed ----------> ");
 
     }
 }

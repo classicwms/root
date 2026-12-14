@@ -17,6 +17,9 @@ public class ScheduleAsyncService {
     @Autowired
     TransactionService transactionService;
 
+    @Autowired
+    InboundHeaderService inboundHeaderService;
+
     //-------------------------------------------------------------------Inbound---------------------------------------------------------------
     @Async("asyncTaskExecutor") // YES
     public CompletableFuture<WarehouseApiResponse> processInboundOrder() throws InterruptedException, InvocationTargetException, IllegalAccessException, ParseException{
@@ -45,6 +48,13 @@ public class ScheduleAsyncService {
     public CompletableFuture<WarehouseApiResponse> processInboundFailedOrder() throws InterruptedException {
         WarehouseApiResponse inboundFailedOrder = transactionService.processInboundFailedOrder();
         return CompletableFuture.completedFuture(inboundFailedOrder);
+    }
+
+
+    // --------------------------------------------------------------InBound Partial Confirm ------------------------------------------------------
+    @Async("asyncTaskExecutor") // YES
+    public void inboundPartialConfirm() {
+        inboundHeaderService.scheduleInboundLinePartialConfirmation();
     }
 
 }
