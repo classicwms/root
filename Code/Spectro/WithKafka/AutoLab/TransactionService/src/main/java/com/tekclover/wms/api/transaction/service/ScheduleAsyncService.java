@@ -52,7 +52,7 @@ public class ScheduleAsyncService {
 
 
     // --------------------------------------------------------------InBound Partial Confirm ------------------------------------------------------
-    @Async("asyncTaskExecutor") // YES
+//    @Async("asyncTaskExecutor") // YES
     public void inboundPartialConfirm() {
         inboundHeaderService.scheduleInboundLinePartialConfirmation();
     }
