@@ -202,7 +202,7 @@ public class ConsumerService {
     }
 
     // QualityLine Creation Process
-    @KafkaListener(topics = "qualityline-create-topic-v5", groupId = "qualityline-create-topic-v5", containerFactory = "qualityLineProcessListenerFactory")
+    @KafkaListener(topics = "qualityline-create-topic-v6", groupId = "qualityline-create-topic-v6", containerFactory = "qualityLineProcessListenerFactory")
     public void consume(QualityLineCreateEvent event) throws Exception {
         try {
             log.info("Stock Adjustment Processing Event {} ", event.getQualityLineV2s());

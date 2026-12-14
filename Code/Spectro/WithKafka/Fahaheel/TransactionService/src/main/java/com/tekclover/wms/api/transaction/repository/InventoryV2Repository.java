@@ -1991,6 +1991,27 @@ public interface InventoryV2Repository extends PagingAndSortingRepository<Invent
                                                         @Param("manufacturerName") String manufacturerName,
                                                         @Param("binClassId") Long binClassId);
 
+    @Query(value = "select ST_BIN storageBin \n" +
+            "from tblinventory where \n" +
+            "inv_id in (select max(inv_id) from tblinventory \n" +
+            "WHERE is_deleted = 0 group by itm_code,mfr_name,st_bin,plant_id,wh_id,c_id,lang_id) and \n" +
+            "(COALESCE(:companyCodeId, null) IS NULL OR (c_id IN (:companyCodeId))) and \n" +
+            "(COALESCE(:languageId, null) IS NULL OR (lang_id IN (:languageId))) and \n" +
+            "(COALESCE(:plantId, null) IS NULL OR (plant_id IN (:plantId))) and \n" +
+            "(COALESCE(:warehouseId, null) IS NULL OR (wh_id IN (:warehouseId))) and \n" +
+            "(COALESCE(:manufacturerName, null) IS NULL OR (MFR_NAME IN (:manufacturerName))) and \n" +
+            "(COALESCE(:itemCode, null) IS NULL OR (ITM_CODE IN (:itemCode))) and \n" +
+            "(COALESCE(:binClassId, null) IS NULL OR (BIN_CL_ID IN (:binClassId))) and\n" +
+            "is_deleted = 0 and (REF_FIELD_4 > 0) and st_bin <> 'REC-AL-B2' ", nativeQuery = true)
+    public List<String> getStorageBinForPutAway(@Param("companyCodeId") String companyCodeId,
+                                                        @Param("plantId") String plantId,
+                                                        @Param("languageId") String languageId,
+                                                        @Param("warehouseId") String warehouseId,
+                                                        @Param("itemCode") String itemCode,
+                                                        @Param("manufacturerName") String manufacturerName,
+                                                        @Param("binClassId") Long binClassId);
+
+
     @Query(value = "select max(inv_id) inventoryId into #inv from tblinventory \n" +
             "WHERE is_deleted = 0 \n" +
             "group by itm_code,mfr_name,st_bin,plant_id,wh_id,c_id,lang_id \n" +
