@@ -377,4 +377,6 @@ public interface OrderManagementLineV2Repository extends JpaRepository<OrderMana
                                                        @Param("warehouseId") String warehouseId,
                                                        @Param("refDocNumber") List<String> refDocNumber);
 
+    boolean existsByBarcodeIdAndStatusIdInAndDeletionIndicatorAndPickupCreatedOnBetween(
+            String barcodeId, List<Long> statusId, Long deletionIndicator, Date fromDate, Date toDate);
 }

@@ -23,6 +23,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import com.tekclover.wms.api.transaction.config.dynamicConfig.DataBaseContextHolder;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -190,34 +194,65 @@ public class OrderFulfillmentService extends BaseService {
             orderManagementLine.setLineNumber(lineNo);
             lineNo++;
 
-            log.info("--before-create---new-createdOrderManagementLine------: " + orderManagementLine);
+            LocalDate today = LocalDate.now();
+
+            LocalDateTime fromDate = today.atStartOfDay();
+            LocalDateTime toDate = today.atTime(LocalTime.MAX);
+
+            Date startDate = Date.from(fromDate.atZone(ZoneId.systemDefault()).toInstant());
+            Date endDate = Date.from(toDate.atZone(ZoneId.systemDefault()).toInstant());
+
+            log.info("From Date : {} ", startDate);
+            log.info("To Date : {} ", endDate);
             List<Long> statusIds = Arrays.asList(42L, 43L, 48L);  //42,43,48
-            boolean existingOrderManagementLine = orderManagementLineV2Repository.existsByBarcodeIdAndStatusIdInAndDeletionIndicator(orderManagementLine.getBarcodeId(), statusIds, 0L);
 
-            if (existingOrderManagementLine) {
-                log.warn("OrderManagementLine with same barcodeId is existing ---> {}", orderManagementLine.getBarcodeId());
-            } else {
-                orderManagementLineV2List.add(orderManagementLine);
+            if(DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
+                boolean existingOrderManagementLineInNgp = orderManagementLineV2Repository.existsByBarcodeIdAndStatusIdInAndDeletionIndicatorAndPickupCreatedOnBetween(
+                        orderManagementLine.getBarcodeId(), statusIds, 0L, startDate, endDate);
+
+                if (existingOrderManagementLineInNgp) {
+                    log.warn("OrderManagementLine with same barcodeId is existing ---> {}", orderManagementLine.getBarcodeId());
+                } else {
+                    orderManagementLineV2List.add(orderManagementLine);
 //                createdOrderManagementLine = orderManagementLineV2Repository.saveAndFlush(newOrderManagementLine);
-                log.info("OrderManagementLine Saved Values is  ---> {} ", orderManagementLine);
+                    log.info("OrderManagementLine Saved Values is  ---> {} ", orderManagementLine);
 
-                log.info("ORD_QTY {}, ALLOC_QTY {} ", ORD_QTY, 1D);
-                ORD_QTY = ORD_QTY - 1D;
-                log.info("ORD_QTY is  ------------------>  {} ", ORD_QTY);
+                    log.info("ORD_QTY {}, ALLOC_QTY {} ", ORD_QTY, 1D);
+                    ORD_QTY = ORD_QTY - 1D;
+                    log.info("ORD_QTY is  ------------------>  {} ", ORD_QTY);
 
-                if (ORD_QTY == 0.0) {
-                    log.info("ORD_QTY fully allocated: " + ORD_QTY);
-                    break;
+                    if (ORD_QTY == 0.0) {
+                        log.info("ORD_QTY fully allocated: " + ORD_QTY);
+                        break;
+                    }
+                }
+            } else {
+                log.info("--before-create---new-createdOrderManagementLine------: " + orderManagementLine);
+                boolean existingOrderManagementLine = orderManagementLineV2Repository.existsByBarcodeIdAndStatusIdInAndDeletionIndicator(orderManagementLine.getBarcodeId(), statusIds, 0L);
+                if (existingOrderManagementLine) {
+                    log.warn("OrderManagementLine with same barcodeId is existing ---> {}", orderManagementLine.getBarcodeId());
+                } else {
+                    orderManagementLineV2List.add(orderManagementLine);
+//                createdOrderManagementLine = orderManagementLineV2Repository.saveAndFlush(newOrderManagementLine);
+                    log.info("OrderManagementLine Saved Values is  ---> {} ", orderManagementLine);
+
+                    log.info("ORD_QTY {}, ALLOC_QTY {} ", ORD_QTY, 1D);
+                    ORD_QTY = ORD_QTY - 1D;
+                    log.info("ORD_QTY is  ------------------>  {} ", ORD_QTY);
+                    if (ORD_QTY == 0.0) {
+                        log.info("ORD_QTY fully allocated: " + ORD_QTY);
+                        break;
+                    }
                 }
             }
         }
         if (ORD_QTY > 0.0) {
             log.info("OrderQty ----------Value is {} ", ORD_QTY);
-            if (DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
+//            if (DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
                 unAllocationProcessInNGP(preOutboundLineV2, ORD_QTY);
-            } else {
-                unAllocationProcess(preOutboundLineV2, ORD_QTY);
-            }
+//            } else {
+//                unAllocationProcess(preOutboundLineV2, ORD_QTY);
+//            }
         }
 
         if (DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
@@ -315,46 +350,36 @@ public class OrderFulfillmentService extends BaseService {
                 orderManagementLine.getItemCode(), orderManagementLine.getManufacturerName(), 1L,
                 binClassId, orderManagementLine.getMtoNumber());
 
+        log.info("Inventory value of size in unallocation  {} ", findInvList);
         int requestQty = ORD_QTY.intValue();
-
         if (findInvList != null && !findInvList.isEmpty()) {
 
             for (int i = 0; i < requestQty; i++) {
-
                 // Repeat inventory list when available inventory is exhausted
                 InventoryV2 existing = findInvList.get(i % findInvList.size());
-
                 OrderManagementLineV2 newLine = new OrderManagementLineV2();
-
                 BeanUtils.copyProperties(
                         orderManagementLine,
                         newLine,
                         CommonUtils.getNullPropertyNames(orderManagementLine)
                 );
-
                 newLine.setPreOutboundNo(orderManagementLine.getPreOutboundNo());
                 newLine.setLineNumber(orderManagementLine.getLineNumber());
                 newLine.setRefDocNumber(orderManagementLine.getRefDocNumber());
                 newLine.setPartnerCode(orderManagementLine.getPartnerCode());
                 newLine.setOrderQty(orderManagementLine.getOrderQty());
-
                 newLine.setAllocatedQty(1D);
                 newLine.setInventoryQty(1D);
-
                 newLine.setProposedStorageBin(existing.getStorageBin());
                 newLine.setProposedPackBarCode(String.valueOf(System.currentTimeMillis()));
-
                 newLine.setBarcodeId(existing.getBarcodeId());
                 newLine.setArticleNo(existing.getArticleNo());
                 newLine.setGender(existing.getGender());
                 newLine.setColor(existing.getColor());
                 newLine.setSize(existing.getSize());
                 newLine.setNoPairs(existing.getNoPairs());
-
                 newLine.setStatusId(43L);
-
                 orderManagementLineV2Repository.save(newLine);
-
                 log.info("Allocated line {} with barcode {}",
                         i + 1, existing.getBarcodeId());
             }
