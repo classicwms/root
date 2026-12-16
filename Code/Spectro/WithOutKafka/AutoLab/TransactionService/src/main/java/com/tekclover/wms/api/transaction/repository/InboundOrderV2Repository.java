@@ -41,7 +41,7 @@ public interface InboundOrderV2Repository extends JpaRepository<InboundOrderV2, 
 
 
 
-    @Query(value = "select top 1 * from tbliborder2 where inbound_order_header_id in (select max(inbound_order_header_id) from tbliborder2 where " +
-            "processed_status_id = :statusId group by ref_document_no) order by order_received_on ", nativeQuery = true)
+    @Query(value = "select top 2 * from tbliborder2 where inbound_order_header_id in (select max(inbound_order_header_id) from tbliborder2 where " +
+            "processed_status_id = :statusId group by ref_document_no) order by order_received_on desc", nativeQuery = true)
     List<InboundOrderV2> findInboundOrder(@Param("statusId") Long statusId);
 }
