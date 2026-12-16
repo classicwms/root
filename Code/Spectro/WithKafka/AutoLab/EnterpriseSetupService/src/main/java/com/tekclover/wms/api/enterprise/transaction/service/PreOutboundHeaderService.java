@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 import javax.persistence.EntityNotFoundException;
 
 import com.tekclover.wms.api.enterprise.model.kafka.IDescriptionProjection;
@@ -21,7 +20,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import com.microsoft.sqlserver.jdbc.SQLServerException;
 import com.tekclover.wms.api.enterprise.controller.exception.BadRequestException;
 import com.tekclover.wms.api.enterprise.transaction.model.IKeyValuePair;
@@ -94,7 +92,6 @@ import com.tekclover.wms.api.enterprise.transaction.repository.specification.Pre
 import com.tekclover.wms.api.enterprise.transaction.repository.specification.PreOutboundHeaderV2Specification;
 import com.tekclover.wms.api.enterprise.transaction.util.CommonUtils;
 import com.tekclover.wms.api.enterprise.transaction.util.DateUtils;
-
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -1596,7 +1593,7 @@ public class PreOutboundHeaderService extends BaseService {
 //    }
 
     /**
-     * 
+     *
      * @param outboundIntegrationHeader
      * @return
      * @throws IllegalAccessException
@@ -1612,103 +1609,103 @@ public class PreOutboundHeaderService extends BaseService {
             throws IllegalAccessException, InvocationTargetException, BadRequestException,
             SQLException, SQLServerException, CannotAcquireLockException, LockAcquisitionException, Exception {
         try {
-        /*
-         * Checking whether received refDocNumber processed already.
-         */
-        log.info("Outbound Process Initiated----> " + outboundIntegrationHeader.getRefDocumentNo() + ", " + outboundIntegrationHeader.getOutboundOrderTypeID());
-        Optional<PreOutboundHeaderV2> orderProcessedStatus =
-                preOutboundHeaderV2Repository.findByRefDocNumberAndOutboundOrderTypeIdAndDeletionIndicator(
-                        outboundIntegrationHeader.getRefDocumentNo(), outboundIntegrationHeader.getOutboundOrderTypeID(), 0L);
+            /*
+             * Checking whether received refDocNumber processed already.
+             */
+            log.info("Outbound Process Initiated----> " + outboundIntegrationHeader.getRefDocumentNo() + ", " + outboundIntegrationHeader.getOutboundOrderTypeID());
+            Optional<PreOutboundHeaderV2> orderProcessedStatus =
+                    preOutboundHeaderV2Repository.findByRefDocNumberAndOutboundOrderTypeIdAndDeletionIndicator(
+                            outboundIntegrationHeader.getRefDocumentNo(), outboundIntegrationHeader.getOutboundOrderTypeID(), 0L);
 
-        if (!orderProcessedStatus.isEmpty()) {
-            throw new BadRequestException("Order :" + outboundIntegrationHeader.getRefDocumentNo() +
-                    " already processed. Reprocessing can't be allowed.");
-        }
+            if (!orderProcessedStatus.isEmpty()) {
+                throw new BadRequestException("Order :" + outboundIntegrationHeader.getRefDocumentNo() +
+                        " already processed. Reprocessing can't be allowed.");
+            }
 
 //        AuthToken authTokenForMastersService = authTokenService.getMastersServiceAuthToken();
-        PickListCancellation createPickListCancellation = null;
-        Optional<WarehouseId> warehouse = null;
-        String warehouseId = null;
-        String companyCodeId = null;
-        String plantId = null;
-        String languageId = null;
+            PickListCancellation createPickListCancellation = null;
+            Optional<WarehouseId> warehouse = null;
+            String warehouseId = null;
+            String companyCodeId = null;
+            String plantId = null;
+            String languageId = null;
 
-        try {
-            warehouse = warehouseIdRepository.findByCompanyCodeIdAndPlantIdAndLanguageIdAndDeletionIndicator(
-                    outboundIntegrationHeader.getCompanyCode(), outboundIntegrationHeader.getBranchCode(), "EN", 0L);
-            log.info("warehouse : " + warehouse.get().getWarehouseId());
-
-            warehouseId = warehouse.get().getWarehouseId();
-            companyCodeId = outboundIntegrationHeader.getCompanyCode();
-            plantId = outboundIntegrationHeader.getBranchCode();
-            languageId = warehouse.get().getLanguageId();
-            log.info("warehouseId : " + warehouseId);
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw e;
-        }
-
-        if (warehouse == null) {
-            log.info("warehouse not found.");
-            throw new BadRequestException("Warehouse cannot be null.");
-        }
-
-        if (outboundIntegrationHeader.getOutboundOrderTypeID() == 4 || outboundIntegrationHeader.getReferenceDocumentType().equalsIgnoreCase("Sales Invoice")) {
             try {
-                OutboundHeaderV2 updateOutboundHeaderAndLine = outboundHeaderService.updateOutboundHeaderForSalesInvoiceV2(outboundIntegrationHeader, warehouseId);
-            log.info("SalesInvoice Updated in OutboundHeader and Line");
-            if (updateOutboundHeaderAndLine == null) {
-                updateOutboundHeaderAndLine = new OutboundHeaderV2();
-            }
-            return updateOutboundHeaderAndLine;
+                warehouse = warehouseIdRepository.findByCompanyCodeIdAndPlantIdAndLanguageIdAndDeletionIndicator(
+                        outboundIntegrationHeader.getCompanyCode(), outboundIntegrationHeader.getBranchCode(), "EN", 0L);
+                log.info("warehouse : " + warehouse.get().getWarehouseId());
+
+                warehouseId = warehouse.get().getWarehouseId();
+                companyCodeId = outboundIntegrationHeader.getCompanyCode();
+                plantId = outboundIntegrationHeader.getBranchCode();
+                languageId = warehouse.get().getLanguageId();
+                log.info("warehouseId : " + warehouseId);
             } catch (Exception e) {
+                e.printStackTrace();
                 throw e;
             }
-        }
 
-        //PickList Cancellation
-        if (outboundIntegrationHeader.getOutboundOrderTypeID() == 3) {
-            log.info("Executing PickList cancellation scenario pre - checkup process");
-            String salesOrderNumber = outboundIntegrationHeader.getSalesOrderNumber();
-            companyCodeId = outboundIntegrationHeader.getCompanyCode();
-            plantId = outboundIntegrationHeader.getBranchCode();
-            warehouseId = outboundIntegrationHeader.getWarehouseID();
-            languageId = outboundIntegrationHeader.getLanguageId();
+            if (warehouse == null) {
+                log.info("warehouse not found.");
+                throw new BadRequestException("Warehouse cannot be null.");
+            }
+
+            if (outboundIntegrationHeader.getOutboundOrderTypeID() == 4 || outboundIntegrationHeader.getReferenceDocumentType().equalsIgnoreCase("Sales Invoice")) {
+                try {
+                    OutboundHeaderV2 updateOutboundHeaderAndLine = outboundHeaderService.updateOutboundHeaderForSalesInvoiceV2(outboundIntegrationHeader, warehouseId);
+                    log.info("SalesInvoice Updated in OutboundHeader and Line");
+                    if (updateOutboundHeaderAndLine == null) {
+                        updateOutboundHeaderAndLine = new OutboundHeaderV2();
+                    }
+                    return updateOutboundHeaderAndLine;
+                } catch (Exception e) {
+                    throw e;
+                }
+            }
+
+            //PickList Cancellation
+            if (outboundIntegrationHeader.getOutboundOrderTypeID() == 3) {
+                log.info("Executing PickList cancellation scenario pre - checkup process");
+                String salesOrderNumber = outboundIntegrationHeader.getSalesOrderNumber();
+                companyCodeId = outboundIntegrationHeader.getCompanyCode();
+                plantId = outboundIntegrationHeader.getBranchCode();
+                warehouseId = outboundIntegrationHeader.getWarehouseID();
+                languageId = outboundIntegrationHeader.getLanguageId();
 //            String loginUserID = MW_AMS;                                     //Hard Coded
 
-            //Check WMS order table
-            List<OutboundHeaderV2> outbound = outboundHeaderV2Repository.findBySalesOrderNumberAndOutboundOrderTypeIdAndDeletionIndicator(salesOrderNumber, outboundIntegrationHeader.getOutboundOrderTypeID(), 0L);
-            log.info("SalesOrderNumber already Exist: ---> PickList Cancellation to be executed " + salesOrderNumber);
-            String newPickListNo = outboundIntegrationHeader.getPickListNumber();
-            if (outbound != null && !outbound.isEmpty()) {
-                List<OutboundHeaderV2> oldPickListNo = outbound.stream().filter(n -> !n.getPickListNumber().equalsIgnoreCase(newPickListNo)).collect(Collectors.toList());
-                log.info("Old PickList Number, New PickList Number: " + oldPickListNo + ", " + newPickListNo);
+                //Check WMS order table
+                List<OutboundHeaderV2> outbound = outboundHeaderV2Repository.findBySalesOrderNumberAndOutboundOrderTypeIdAndDeletionIndicator(salesOrderNumber, outboundIntegrationHeader.getOutboundOrderTypeID(), 0L);
+                log.info("SalesOrderNumber already Exist: ---> PickList Cancellation to be executed " + salesOrderNumber);
+                String newPickListNo = outboundIntegrationHeader.getPickListNumber();
+                if (outbound != null && !outbound.isEmpty()) {
+                    List<OutboundHeaderV2> oldPickListNo = outbound.stream().filter(n -> !n.getPickListNumber().equalsIgnoreCase(newPickListNo)).collect(Collectors.toList());
+                    log.info("Old PickList Number, New PickList Number: " + oldPickListNo + ", " + newPickListNo);
 
-                if (oldPickListNo != null && !oldPickListNo.isEmpty()) {
-                    for (OutboundHeaderV2 oldPickListNumber : oldPickListNo) {
-                        OutboundHeaderV2 outboundOrderV2 =
-                                outboundHeaderV2Repository.findByCompanyCodeIdAndLanguageIdAndPlantIdAndWarehouseIdAndRefDocNumberAndPreOutboundNoAndDeletionIndicator(
-                                        companyCodeId, languageId, plantId, warehouseId, oldPickListNumber.getPickListNumber(), oldPickListNumber.getPreOutboundNo(), 0L);
-                        log.info("Outbound Order status ---> Delivered for old Picklist Number: " + outboundOrderV2 + ", " + oldPickListNumber);
+                    if (oldPickListNo != null && !oldPickListNo.isEmpty()) {
+                        for (OutboundHeaderV2 oldPickListNumber : oldPickListNo) {
+                            OutboundHeaderV2 outboundOrderV2 =
+                                    outboundHeaderV2Repository.findByCompanyCodeIdAndLanguageIdAndPlantIdAndWarehouseIdAndRefDocNumberAndPreOutboundNoAndDeletionIndicator(
+                                            companyCodeId, languageId, plantId, warehouseId, oldPickListNumber.getPickListNumber(), oldPickListNumber.getPreOutboundNo(), 0L);
+                            log.info("Outbound Order status ---> Delivered for old Picklist Number: " + outboundOrderV2 + ", " + oldPickListNumber);
 
-                        if (outboundOrderV2 != null && outboundOrderV2.getInvoiceNumber() != null) {
-                            // Update error message for the new PicklistNo
-                            throw new BadRequestException("Picklist cannot be cancelled as Sales order associated with picklist - Invoice has been raised");
+                            if (outboundOrderV2 != null && outboundOrderV2.getInvoiceNumber() != null) {
+                                // Update error message for the new PicklistNo
+                                throw new BadRequestException("Picklist cannot be cancelled as Sales order associated with picklist - Invoice has been raised");
+                            }
+
+                            log.info("Old PickList Number: " + oldPickListNumber.getPickListNumber() + ", " +
+                                    oldPickListNumber.getPreOutboundNo() + " Cancellation Initiated and followed by New PickList " + newPickListNo + " creation started");
+
+                            //Delete old PickListData
+                            createPickListCancellation = pickListCancellationNew(companyCodeId, plantId, languageId, warehouseId, oldPickListNumber.getPickListNumber(), newPickListNo, oldPickListNumber.getPreOutboundNo(), "MW_AMS");
                         }
-
-                        log.info("Old PickList Number: " + oldPickListNumber.getPickListNumber() +", " +
-                                oldPickListNumber.getPreOutboundNo()  + " Cancellation Initiated and followed by New PickList " + newPickListNo + " creation started");
-
-                        //Delete old PickListData
-                        createPickListCancellation = pickListCancellationNew(companyCodeId, plantId, languageId, warehouseId, oldPickListNumber.getPickListNumber(), newPickListNo, oldPickListNumber.getPreOutboundNo(), "MW_AMS");
                     }
                 }
             }
-        }
 
-        // Getting PreOutboundNo from NumberRangeTable
-        String preOutboundNo = getPreOutboundNo(warehouseId, companyCodeId, plantId, languageId);
-        String refField1ForOrderType = null;
+            // Getting PreOutboundNo from NumberRangeTable
+            String preOutboundNo = getPreOutboundNo(warehouseId, companyCodeId, plantId, languageId);
+            String refField1ForOrderType = null;
 
 //        List<PreOutboundLineV2> overallCreatedPreoutboundLineList = new ArrayList<>();
 //        for (OutboundIntegrationLineV2 outboundIntegrationLine : outboundIntegrationHeader.getOutboundIntegrationLines()) {
@@ -1735,9 +1732,9 @@ public class PreOutboundHeaderService extends BaseService {
 //            refField1ForOrderType = outboundIntegrationLine.getRefField1ForOrderType();
 //        }
 
-        /*
-         * Inserting BOM Line records in OutboundLine and OrderManagementLine
-         */
+            /*
+             * Inserting BOM Line records in OutboundLine and OrderManagementLine
+             */
 //        if (!overallCreatedPreoutboundLineList.isEmpty()) {
 //            for (PreOutboundLineV2 preOutboundLine : overallCreatedPreoutboundLineList) {
 ////                 OrderManagementLine
@@ -1751,77 +1748,77 @@ public class PreOutboundHeaderService extends BaseService {
 //            log.info("createOutboundLine created : " + createOutboundLineListForBOM);
 //        }
 
-        /*
-         * Append PREOUTBOUNDLINE table through below logic
-         */
-        List<PreOutboundLineV2> createdPreOutboundLineList = new ArrayList<>();
-        for (OutboundIntegrationLineV2 outboundIntegrationLine : outboundIntegrationHeader.getOutboundIntegrationLines()) {
-            // PreOutboundLine
-            try {
-                PreOutboundLineV2 preOutboundLine = createPreOutboundLineV2(companyCodeId,
-                        plantId, languageId, warehouseId, preOutboundNo, outboundIntegrationHeader, outboundIntegrationLine);
-                log.info("preOutboundLine created---1---> : " + preOutboundLine);
-                createdPreOutboundLineList.add(preOutboundLine);
+            /*
+             * Append PREOUTBOUNDLINE table through below logic
+             */
+            List<PreOutboundLineV2> createdPreOutboundLineList = new ArrayList<>();
+            for (OutboundIntegrationLineV2 outboundIntegrationLine : outboundIntegrationHeader.getOutboundIntegrationLines()) {
+                // PreOutboundLine
+                try {
+                    PreOutboundLineV2 preOutboundLine = createPreOutboundLineV2(companyCodeId,
+                            plantId, languageId, warehouseId, preOutboundNo, outboundIntegrationHeader, outboundIntegrationLine);
+                    log.info("preOutboundLine created---1---> : " + preOutboundLine);
+                    createdPreOutboundLineList.add(preOutboundLine);
 
-            } catch (Exception e) {
-                log.error("Error on processing PreOutboundLine : " + e.toString());
-                e.printStackTrace();
+                } catch (Exception e) {
+                    log.error("Error on processing PreOutboundLine : " + e.toString());
+                    e.printStackTrace();
+                }
             }
-        }
 
-        log.info("PreOutboundLine Saved Process ----------> size is {} ", createdPreOutboundLineList.size());
-        preOutboundLineV2Repository.saveAll(createdPreOutboundLineList);
+            log.info("PreOutboundLine Saved Process ----------> size is {} ", createdPreOutboundLineList.size());
+            preOutboundLineV2Repository.saveAll(createdPreOutboundLineList);
 
-        createOrderManagementLine(companyCodeId, plantId, languageId, preOutboundNo, outboundIntegrationHeader, createdPreOutboundLineList);
+            createOrderManagementLine(companyCodeId, plantId, languageId, preOutboundNo, outboundIntegrationHeader, createdPreOutboundLineList);
 
-        /*------------------Record Insertion in OUTBOUNDLINE tables-----------*/
-        List<OutboundLineV2> createOutboundLineList = createOutboundLineV2(createdPreOutboundLineList, outboundIntegrationHeader);
-        log.info("createOutboundLine created : " + createOutboundLineList);
+            /*------------------Record Insertion in OUTBOUNDLINE tables-----------*/
+            List<OutboundLineV2> createOutboundLineList = createOutboundLineV2(createdPreOutboundLineList, outboundIntegrationHeader);
+            log.info("createOutboundLine created : " + createOutboundLineList);
 
-        /*------------------Insert into PreOutboundHeader table-----------------------------*/
-        PreOutboundHeaderV2 createdPreOutboundHeader = createPreOutboundHeaderV2(companyCodeId,
-                plantId, languageId, warehouseId, preOutboundNo, outboundIntegrationHeader, refField1ForOrderType);
-        log.info("preOutboundHeader Created : " + createdPreOutboundHeader);
+            /*------------------Insert into PreOutboundHeader table-----------------------------*/
+            PreOutboundHeaderV2 createdPreOutboundHeader = createPreOutboundHeaderV2(companyCodeId,
+                    plantId, languageId, warehouseId, preOutboundNo, outboundIntegrationHeader, refField1ForOrderType);
+            log.info("preOutboundHeader Created : " + createdPreOutboundHeader);
 
-        /*------------------ORDERMANAGEMENTHEADER TABLE-------------------------------------*/
-        OrderManagementHeaderV2 createdOrderManagementHeader = createOrderManagementHeaderV2(createdPreOutboundHeader);
-        log.info("OrderMangementHeader Created : " + createdOrderManagementHeader);
+            /*------------------ORDERMANAGEMENTHEADER TABLE-------------------------------------*/
+            OrderManagementHeaderV2 createdOrderManagementHeader = createOrderManagementHeaderV2(createdPreOutboundHeader);
+            log.info("OrderMangementHeader Created : " + createdOrderManagementHeader);
 
-        /*------------------Record Insertion in OUTBOUNDHEADER/OUTBOUNDLINE tables-----------*/
-        OutboundHeaderV2 outboundHeader = createOutboundHeaderV2(createdPreOutboundHeader, createdOrderManagementHeader.getStatusId(), outboundIntegrationHeader);
+            /*------------------Record Insertion in OUTBOUNDHEADER/OUTBOUNDLINE tables-----------*/
+            OutboundHeaderV2 outboundHeader = createOutboundHeaderV2(createdPreOutboundHeader, createdOrderManagementHeader.getStatusId(), outboundIntegrationHeader);
 
-        //check the status of OrderManagementLine for NoStock update status of outbound header, preoutbound header, preoutboundline
-        statusDescription = stagingLineV2Repository.getStatusDescription(47L, languageId);
-        orderManagementLineV2Repository.updateNostockStatusUpdateProc(companyCodeId, plantId, languageId, warehouseId, outboundHeader.getRefDocNumber(), outboundHeader.getPreOutboundNo(), 47L, statusDescription);
-        log.info("No stock status updated in preinbound header and line, outbound header using stored procedure when condition is satisfied");
+            //check the status of OrderManagementLine for NoStock update status of outbound header, preoutbound header, preoutboundline
+            statusDescription = stagingLineV2Repository.getStatusDescription(47L, languageId);
+            orderManagementLineV2Repository.updateNostockStatusUpdateProc(companyCodeId, plantId, languageId, warehouseId, outboundHeader.getRefDocNumber(), outboundHeader.getPreOutboundNo(), 47L, statusDescription);
+            log.info("No stock status updated in preinbound header and line, outbound header using stored procedure when condition is satisfied");
 
-        /*------------------------------------------------------------------------------------*/
-        //Pickup Header Automation only for Picklist Header - OutboundOrderTypeId - 3L --> wh_id = 200 referenceDocumentType - Pick List
-        //for wh_id = 200 ---> ob_type_id=3 && wh_id = 100 ---> ob_type_id=0,1,3
-        if ((warehouseId.equalsIgnoreCase("200") && outboundIntegrationHeader.getOutboundOrderTypeID() == 3L) ||
-                (warehouseId.equalsIgnoreCase("100") && (outboundIntegrationHeader.getOutboundOrderTypeID() == 0L || outboundIntegrationHeader.getOutboundOrderTypeID() == 1L || outboundIntegrationHeader.getOutboundOrderTypeID() == 3L))) {
-            createPickUpHeaderAssignPickerModified(companyCodeId, plantId, languageId, warehouseId, outboundIntegrationHeader,
-                    preOutboundNo, outboundHeader.getRefDocNumber(), outboundHeader.getPartnerCode());
-        }
-
-        //PickList Cancellation
-        if (outboundIntegrationHeader.getOutboundOrderTypeID() == 3) {
-            if(createPickListCancellation != null){
-            log.info("Executing Post PickList cancellation scenario");
-            String salesOrderNumber = outboundIntegrationHeader.getSalesOrderNumber();
-            companyCodeId = outboundIntegrationHeader.getCompanyCode();
-            plantId = outboundIntegrationHeader.getBranchCode();
-            warehouseId = outboundIntegrationHeader.getWarehouseID();
-            languageId = outboundIntegrationHeader.getLanguageId();
-            //String loginUserID = "MW_AMS";                                     //Hard Coded
-
-            //Create PickListData
-            createPickListCancellation(companyCodeId, plantId, languageId, warehouseId,
-                    createPickListCancellation.getOldPickListNumber(), createPickListCancellation.getNewPickListNumber(),
-                    preOutboundNo, createPickListCancellation, "MW_AMS");
+            /*------------------------------------------------------------------------------------*/
+            //Pickup Header Automation only for Picklist Header - OutboundOrderTypeId - 3L --> wh_id = 200 referenceDocumentType - Pick List
+            //for wh_id = 200 ---> ob_type_id=3 && wh_id = 100 ---> ob_type_id=0,1,3
+            if ((warehouseId.equalsIgnoreCase("200") && outboundIntegrationHeader.getOutboundOrderTypeID() == 3L) ||
+                    (warehouseId.equalsIgnoreCase("100") && (outboundIntegrationHeader.getOutboundOrderTypeID() == 0L || outboundIntegrationHeader.getOutboundOrderTypeID() == 1L || outboundIntegrationHeader.getOutboundOrderTypeID() == 3L))) {
+                createPickUpHeaderAssignPickerModified(companyCodeId, plantId, languageId, warehouseId, outboundIntegrationHeader,
+                        preOutboundNo, outboundHeader.getRefDocNumber(), outboundHeader.getPartnerCode());
             }
-        }
-        return outboundHeader;
+
+            //PickList Cancellation
+            if (outboundIntegrationHeader.getOutboundOrderTypeID() == 3) {
+                if (createPickListCancellation != null) {
+                    log.info("Executing Post PickList cancellation scenario");
+                    String salesOrderNumber = outboundIntegrationHeader.getSalesOrderNumber();
+                    companyCodeId = outboundIntegrationHeader.getCompanyCode();
+                    plantId = outboundIntegrationHeader.getBranchCode();
+                    warehouseId = outboundIntegrationHeader.getWarehouseID();
+                    languageId = outboundIntegrationHeader.getLanguageId();
+                    //String loginUserID = "MW_AMS";                                     //Hard Coded
+
+                    //Create PickListData
+                    createPickListCancellation(companyCodeId, plantId, languageId, warehouseId,
+                            createPickListCancellation.getOldPickListNumber(), createPickListCancellation.getNewPickListNumber(),
+                            preOutboundNo, createPickListCancellation, "MW_AMS");
+                }
+            }
+            return outboundHeader;
         } catch (Exception e) {
             e.printStackTrace();
 
@@ -1845,10 +1842,10 @@ public class PreOutboundHeaderService extends BaseService {
      */
 //    @Transactional
     private void createOrderManagementLine(String companyCodeId, String plantId, String languageId, String preOutboundNo,
-                                           OutboundIntegrationHeaderV2 outboundIntegrationHeader, List<PreOutboundLineV2> preOutboundLineList) throws Exception{
+                                           OutboundIntegrationHeaderV2 outboundIntegrationHeader, List<PreOutboundLineV2> preOutboundLineList) throws Exception {
         OrderManagementLineV2 orderManagementLine = null;
         try {
-            for(PreOutboundLineV2 preOutboundLine : preOutboundLineList) {
+            for (PreOutboundLineV2 preOutboundLine : preOutboundLineList) {
                 orderManagementLine = createOrderManagementLineV2(companyCodeId, plantId, languageId, preOutboundNo, outboundIntegrationHeader, preOutboundLine);
             }
         } catch (Exception e) {
@@ -1874,66 +1871,66 @@ public class PreOutboundHeaderService extends BaseService {
      * @throws IllegalAccessException
      */
     private void createPickUpHeaderAssignPickerModified(String companyCodeId, String plantId, String languageId, String warehouseId,
-                                                   OutboundIntegrationHeaderV2 outboundIntegrationHeader,
-                                                   String preOutboundNo, String refDocNumber, String partnerCode) throws Exception {
+                                                        OutboundIntegrationHeaderV2 outboundIntegrationHeader,
+                                                        String preOutboundNo, String refDocNumber, String partnerCode) throws Exception {
 
         try {
-        List<OrderManagementLineV2> orderManagementLineV2List = orderManagementLineService.
-                getOrderManagementLineForPickupLineV2(companyCodeId, plantId, languageId, warehouseId, preOutboundNo, refDocNumber);
+            List<OrderManagementLineV2> orderManagementLineV2List = orderManagementLineService.
+                    getOrderManagementLineForPickupLineV2(companyCodeId, plantId, languageId, warehouseId, preOutboundNo, refDocNumber);
 
-        //pickup header create
-        Long assignPickerListCount = 0L;
-        Long hhtUserCount = 0L;
-        Long lineCount = 0L;
+            //pickup header create
+            Long assignPickerListCount = 0L;
+            Long hhtUserCount = 0L;
+            Long lineCount = 0L;
 
-        lineCount = orderManagementLineV2List.stream().count();
-        log.info("total Order Lines Count: " + lineCount);
+            lineCount = orderManagementLineV2List.stream().count();
+            log.info("total Order Lines Count: " + lineCount);
 
-        List<String> assignPickerList = new ArrayList<>();
-        List<OrderManagementLineV2> orderManagementLineOrderedList = new ArrayList<>();
-        List<OrderManagementLineV2> orderManagementLineRemainingList = new ArrayList<>();
-        List<OrderManagementLineV2> orderManagementLineFilterList = new ArrayList<>();
-        Date[] dates = DateUtils.addTimeToDatesForSearch(new Date(), new Date());
+            List<String> assignPickerList = new ArrayList<>();
+            List<OrderManagementLineV2> orderManagementLineOrderedList = new ArrayList<>();
+            List<OrderManagementLineV2> orderManagementLineRemainingList = new ArrayList<>();
+            List<OrderManagementLineV2> orderManagementLineFilterList = new ArrayList<>();
+            Date[] dates = DateUtils.addTimeToDatesForSearch(new Date(), new Date());
 
             List<String> assignPickerPickUpHeaderList = pickupHeaderV2Repository.getPickupHeaderAssignPickerList(
                     companyCodeId, plantId, languageId, warehouseId, 48L, dates[0], dates[1]);
             log.info("assignPickerPickUpHeaderList : " + assignPickerPickUpHeaderList.size());
             if (assignPickerPickUpHeaderList != null && !assignPickerPickUpHeaderList.isEmpty()) {
-                for(OrderManagementLineV2 dbOrderManagementLine : orderManagementLineV2List){
-                    String itmMfrName = dbOrderManagementLine.getItemCode()+dbOrderManagementLine.getManufacturerName();
+                for (OrderManagementLineV2 dbOrderManagementLine : orderManagementLineV2List) {
+                    String itmMfrName = dbOrderManagementLine.getItemCode() + dbOrderManagementLine.getManufacturerName();
                     boolean itemPresent = assignPickerPickUpHeaderList.stream().allMatch(a -> a.equalsIgnoreCase(itmMfrName));
-                    if(itemPresent) {
+                    if (itemPresent) {
                         orderManagementLineFilterList.add(dbOrderManagementLine);
                     }
-                    if(!itemPresent) {
+                    if (!itemPresent) {
                         orderManagementLineRemainingList.add(dbOrderManagementLine);
                     }
                 }
                 log.info("OrderManagementLine sameItem Present : " + orderManagementLineFilterList.size());
                 log.info("OrderManagementLine No sameItem Present : " + orderManagementLineRemainingList.size());
             }
-            if(orderManagementLineFilterList != null && !orderManagementLineFilterList.isEmpty()){
+            if (orderManagementLineFilterList != null && !orderManagementLineFilterList.isEmpty()) {
                 orderManagementLineOrderedList.addAll(orderManagementLineFilterList);
             }
-            if(orderManagementLineRemainingList != null && !orderManagementLineRemainingList.isEmpty()) {
+            if (orderManagementLineRemainingList != null && !orderManagementLineRemainingList.isEmpty()) {
                 orderManagementLineOrderedList.addAll(orderManagementLineRemainingList);
             }
-            if((orderManagementLineFilterList == null || orderManagementLineFilterList.isEmpty())
-                    && (orderManagementLineRemainingList == null || orderManagementLineRemainingList.isEmpty())){
+            if ((orderManagementLineFilterList == null || orderManagementLineFilterList.isEmpty())
+                    && (orderManagementLineRemainingList == null || orderManagementLineRemainingList.isEmpty())) {
                 orderManagementLineOrderedList = orderManagementLineV2List;
             }
 
             List<PickupHeaderV2> pickupHeaderV2List = new ArrayList<>();
-        for (OrderManagementLineV2 orderManagementLine : orderManagementLineOrderedList) {
-            String assignPickerId = null;
+            for (OrderManagementLineV2 orderManagementLine : orderManagementLineOrderedList) {
+                String assignPickerId = null;
 
-            if (orderManagementLine != null && orderManagementLine.getStatusId() != 47L) {
-                log.info("orderManagementLine: " + orderManagementLine);
+                if (orderManagementLine != null && orderManagementLine.getStatusId() != 47L) {
+                    log.info("orderManagementLine: " + orderManagementLine);
 
-                int currentTime = DateUtils.getCurrentTime();
-                log.info("CurrentTime: " + currentTime);
+                    int currentTime = DateUtils.getCurrentTime();
+                    log.info("CurrentTime: " + currentTime);
 
-    //                if (currentTime < 15) {
+                    //                if (currentTime < 15) {
 
 //                if (warehouseId.equalsIgnoreCase("100")) {
 //                    log.info("warehouseId: " + warehouseId);
@@ -2079,208 +2076,219 @@ public class PreOutboundHeaderService extends BaseService {
 //                            }
 //                        }
 //                }
-    //            }
-            if (warehouseId.equalsIgnoreCase("200")) {
-                log.info("warehouseId: " + warehouseId);
+                    //            }
+                    if (warehouseId.equalsIgnoreCase("200")) {
+                        log.info("warehouseId: " + warehouseId);
 
-                Long LEVEL_ID = Long.valueOf(orderManagementLine.getLevelId());
-                log.info("levelId: " + LEVEL_ID);
+                        Long LEVEL_ID = Long.valueOf(orderManagementLine.getLevelId());
+                        log.info("levelId: " + LEVEL_ID);
 
-                List<HHTUser> hhtUserIdList = preOutboundHeaderV2Repository.getHHTUserListByLevelIdNew(LEVEL_ID, companyCodeId, plantId, languageId, warehouseId);
-                log.info("hhtUserList: " + hhtUserIdList);
+                        List<HHTUser> hhtUserIdList = preOutboundHeaderV2Repository.getHHTUserListByLevelIdNew(LEVEL_ID, companyCodeId, plantId, languageId, warehouseId);
+                        log.info("hhtUserList: " + hhtUserIdList);
 
-                List<String> hhtUserList = new ArrayList<>();
-                List<String> absentHhtUserList = new ArrayList<>();
-                if(hhtUserIdList != null && !hhtUserIdList.isEmpty()) {
-                    for (HHTUser dbHhtUser : hhtUserIdList) {
-                        if (dbHhtUser.getStartDate() != null && dbHhtUser.getEndDate() != null) {
-                            List<String> userPresent = preOutboundHeaderV2Repository.getHhtUserAttendance(
-                                    dbHhtUser.getCompanyCodeId(),
-                                    dbHhtUser.getLanguageId(),
-                                    dbHhtUser.getPlantId(),
-                                    dbHhtUser.getWarehouseId(),
-                                    dbHhtUser.getUserId(),
-                                    dbHhtUser.getStartDate(),
-                                    dbHhtUser.getEndDate());
-                            log.info("HHt User Absent: " + userPresent);
-                            if (userPresent != null && !userPresent.isEmpty()) {
-                                absentHhtUserList.add(dbHhtUser.getUserId());
-                            } else {
-                                hhtUserList.add(dbHhtUser.getUserId());
-                            }
-                        } else {
-                            hhtUserList.add(dbHhtUser.getUserId());
-                        }
-                    }
-                }
-                log.info("Present HHtUser List: " + hhtUserList);
-                log.info("Absent HHtUser List: " + absentHhtUserList);
-
-                if (hhtUserList != null && !hhtUserList.isEmpty()) {
-
-                    hhtUserCount = hhtUserList.stream().count();
-                    log.info("hhtUserList count: " + hhtUserCount);
-
-                    PickupHeaderV2 assignPickerPickUpHeader = pickupHeaderService.getPickupHeaderAutomationByLevelId(companyCodeId, plantId, languageId, warehouseId,
-                            orderManagementLine.getItemCode(), orderManagementLine.getManufacturerName(), String.valueOf(LEVEL_ID));
-                    log.info("pickupHeader--> Status48---> assignPicker---> SameItem ---> same level: " + assignPickerPickUpHeader);
-                    if (assignPickerPickUpHeader != null) {
-                        List<String> userPresentInSelectedLevel = hhtUserList.stream().filter(n -> n.equalsIgnoreCase(assignPickerPickUpHeader.getAssignedPickerId())).collect(Collectors.toList());
-                        log.info("userPresentInSelectedLevel: " + userPresentInSelectedLevel);
-                        if(userPresentInSelectedLevel != null && !userPresentInSelectedLevel.isEmpty()) {
-                        log.info("Picker Assigned: " + assignPickerPickUpHeader.getAssignedPickerId());
-                        assignPickerId = assignPickerPickUpHeader.getAssignedPickerId();
-                        }
-                    }
-
-                    if (assignPickerId == null) {
-                        log.info("assignPickerId: " + assignPickerId);
-                        assignPickerList = new ArrayList<>();
-                        outerLoop2:
-                        for (String hhtUser : hhtUserList) {
-                            PickupHeaderV2 pickerPickupHeaderSameList = pickupHeaderService.getPickupHeaderAutomateCurrentDateSameOrderNew(companyCodeId, plantId, languageId, warehouseId, hhtUser, refDocNumber);
-                            log.info("PickupHeader for Current Date same Order: " + pickerPickupHeaderSameList);
-                            if (pickerPickupHeaderSameList != null) {
-                                assignPickerList.add(hhtUser);
-                                if (assignPickerList.size() > 0) {
-                                    break outerLoop2;
+                        List<String> hhtUserList = new ArrayList<>();
+                        List<String> absentHhtUserList = new ArrayList<>();
+                        if (hhtUserIdList != null && !hhtUserIdList.isEmpty()) {
+                            for (HHTUser dbHhtUser : hhtUserIdList) {
+                                if (dbHhtUser.getStartDate() != null && dbHhtUser.getEndDate() != null) {
+                                    List<String> userPresent = preOutboundHeaderV2Repository.getHhtUserAttendance(
+                                            dbHhtUser.getCompanyCodeId(),
+                                            dbHhtUser.getLanguageId(),
+                                            dbHhtUser.getPlantId(),
+                                            dbHhtUser.getWarehouseId(),
+                                            dbHhtUser.getUserId(),
+                                            dbHhtUser.getStartDate(),
+                                            dbHhtUser.getEndDate());
+                                    log.info("HHt User Absent: " + userPresent);
+                                    if (userPresent != null && !userPresent.isEmpty()) {
+                                        absentHhtUserList.add(dbHhtUser.getUserId());
+                                    } else {
+                                        hhtUserList.add(dbHhtUser.getUserId());
+                                    }
+                                } else {
+                                    hhtUserList.add(dbHhtUser.getUserId());
                                 }
                             }
                         }
-                        outerLoop1:
-                        if(assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
-                            for (String hhtUser : hhtUserList) {
-                                List<PickupHeaderV2> pickupHeaderList = pickupHeaderService.getPickupHeaderAutomationWithOutStatusIdV2(companyCodeId, plantId, languageId, warehouseId, hhtUser);
-                                log.info("pickUpHeader: " + pickupHeaderList.size());
-                                if (pickupHeaderList == null || pickupHeaderList.isEmpty()) {
-                                    assignPickerList.add(hhtUser);
-                                    if (assignPickerList.size() > 0) {
-                                        break outerLoop1;
+                        log.info("Present HHtUser List: " + hhtUserList);
+                        log.info("Absent HHtUser List: " + absentHhtUserList);
+
+                        if (hhtUserList != null && !hhtUserList.isEmpty()) {
+
+                            hhtUserCount = hhtUserList.stream().count();
+                            log.info("hhtUserList count: " + hhtUserCount);
+
+                            PickupHeaderV2 assignPickerPickUpHeader = pickupHeaderService.getPickupHeaderAutomationByLevelId(companyCodeId, plantId, languageId, warehouseId,
+                                    orderManagementLine.getItemCode(), orderManagementLine.getManufacturerName(), String.valueOf(LEVEL_ID));
+                            log.info("pickupHeader--> Status48---> assignPicker---> SameItem ---> same level: " + assignPickerPickUpHeader);
+                            if (assignPickerPickUpHeader != null) {
+                                List<String> userPresentInSelectedLevel = hhtUserList.stream().filter(n -> n.equalsIgnoreCase(assignPickerPickUpHeader.getAssignedPickerId())).collect(Collectors.toList());
+                                log.info("userPresentInSelectedLevel: " + userPresentInSelectedLevel);
+                                if (userPresentInSelectedLevel != null && !userPresentInSelectedLevel.isEmpty()) {
+                                    log.info("Picker Assigned: " + assignPickerPickUpHeader.getAssignedPickerId());
+                                    assignPickerId = assignPickerPickUpHeader.getAssignedPickerId();
+                                }
+                            }
+
+                            if (assignPickerId == null) {
+                                log.info("assignPickerId: " + assignPickerId);
+                                assignPickerList = new ArrayList<>();
+                                outerLoop2:
+                                for (String hhtUser : hhtUserList) {
+                                    PickupHeaderV2 pickerPickupHeaderSameList = pickupHeaderService.getPickupHeaderAutomateCurrentDateSameOrderNew(companyCodeId, plantId, languageId, warehouseId, hhtUser, refDocNumber);
+                                    log.info("PickupHeader for Current Date same Order: " + pickerPickupHeaderSameList);
+                                    if (pickerPickupHeaderSameList != null) {
+                                        assignPickerList.add(hhtUser);
+                                        if (assignPickerList.size() > 0) {
+                                            break outerLoop2;
+                                        }
                                     }
                                 }
-                            }
-                        }
-                        outerLoop3:
-                        if(assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
-                            for (String hhtUser : hhtUserList) {
-                                List<PickupHeaderV2> pickupHeaderList = pickupHeaderService.getPickupHeaderAutomation(companyCodeId, plantId, languageId, warehouseId, hhtUser, 50L);
-                                List<PickupHeaderV2> pickupHeader48List = pickupHeaderService.getPickupHeaderAutomation(companyCodeId, plantId, languageId, warehouseId, hhtUser, 48L);
-                                log.info("pickUpHeader: " + pickupHeaderList.size());
-                                if ((pickupHeaderList == null || pickupHeaderList.isEmpty()) &&
-                                        (pickupHeader48List == null || pickupHeader48List.isEmpty())) {
-                                    assignPickerList.add(hhtUser);
-                                    if (assignPickerList.size() > 0) {
-                                        break outerLoop3;
-                                    }
-                                }
-                            }
-                        }
-                        outerLoop:
-                        if (assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
-
-                            List<String> pickerCountList_50 = pickupHeaderV2Repository
-                                            .getPickUpheader50AssignPickerList(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 50L, dates[0], dates[1]);
-                            Set<String> pickerCountList_50_filtered = pickerCountList_50.stream().collect(Collectors.toSet());
-                            log.info("assigned Picker status_50L: " + pickerCountList_50);
-                            log.info("assigned Picker status_50L_filtered: " + pickerCountList_50_filtered);
-                            if(pickerCountList_50_filtered != null && !pickerCountList_50_filtered.isEmpty()){
-                                for(String dbAssignpickerId : pickerCountList_50_filtered) {
-                                    List<String> pickerCountList_48 = pickupHeaderV2Repository
-                                            .getPickUpheaderAssignPickerListNew(companyCodeId, plantId, languageId, warehouseId, dbAssignpickerId, LEVEL_ID, 48L, dates[0], dates[1]);
-                                    if (pickerCountList_48 == null || pickerCountList_48.isEmpty()) {
-                                        IKeyValuePair pickupHeaderPickerByCount = pickupHeaderV2Repository.getAssignPickerNew(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 50L, dates[0], dates[1]);
-                                        if (pickupHeaderPickerByCount != null) {
-                                            boolean isPickerSame = dbAssignpickerId.equalsIgnoreCase(pickupHeaderPickerByCount.getAssignPicker());
-                                            if(isPickerSame) {
-                                                assignPickerList.add(dbAssignpickerId);
-                                                log.info("assigned Picker: " + assignPickerList.get(0));
-                                                if (assignPickerList.size() > 0) {
-                                                    break outerLoop;
-                                                }
+                                outerLoop1:
+//                        if(assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
+//                            for (String hhtUser : hhtUserList) {
+//                                List<PickupHeaderV2> pickupHeaderList = pickupHeaderService.getPickupHeaderAutomationWithOutStatusIdV2(companyCodeId, plantId, languageId, warehouseId, hhtUser);
+//                                log.info("pickUpHeader: " + pickupHeaderList.size());
+//                                if (pickupHeaderList == null || pickupHeaderList.isEmpty()) {
+//                                    assignPickerList.add(hhtUser);
+//                                    if (assignPickerList.size() > 0) {
+//                                        break outerLoop1;
+//                                    }
+//                                }
+//                            }
+//                        }
+                                outerLoop3:
+                                if (assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
+                                    for (String hhtUser : hhtUserList) {
+                                        List<PickupHeaderV2> pickupHeaderList = pickupHeaderService.getPickupHeaderAutomation(companyCodeId, plantId, languageId, warehouseId, hhtUser, 50L);
+                                        List<PickupHeaderV2> pickupHeader48List = pickupHeaderService.getPickupHeaderAutomation(companyCodeId, plantId, languageId, warehouseId, hhtUser, 48L);
+                                        log.info("pickUpHeader: " + pickupHeaderList.size());
+                                        if ((pickupHeaderList == null || pickupHeaderList.isEmpty()) &&
+                                                (pickupHeader48List == null || pickupHeader48List.isEmpty())) {
+                                            assignPickerList.add(hhtUser);
+                                            if (assignPickerList.size() > 0) {
+                                                break outerLoop3;
                                             }
                                         }
                                     }
                                 }
-                            }
+                                outerLoop:
+                                if (assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
 
-                            List<String> pickerCountList = pickupHeaderV2Repository
-                                            .getPickUpheaderAssignPickerList(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 48L, dates[0], dates[1]);
-                            log.info("assigned Picker status_48L: " + pickerCountList);
-                            if(pickerCountList != null && !pickerCountList.isEmpty()){
-                                assignPickerList.add(pickerCountList.get(0));
-                                log.info("assigned Picker: " + assignPickerList.get(0));
-                                if (assignPickerList.size() > 0) {
-                                    break outerLoop;
+                                    List<String> pickerCountList_50 = pickupHeaderV2Repository
+                                            .getPickUpheader50AssignPickerList(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 50L, dates[0], dates[1]);
+                                    Set<String> pickerCountList_50_filtered = pickerCountList_50.stream().collect(Collectors.toSet());
+                                    log.info("assigned Picker status_50L: " + pickerCountList_50);
+                                    log.info("assigned Picker status_50L_filtered: " + pickerCountList_50_filtered);
+                                    if (pickerCountList_50_filtered != null && !pickerCountList_50_filtered.isEmpty()) {
+                                        for (String dbAssignpickerId : pickerCountList_50_filtered) {
+                                            List<String> pickerCountList_48 = pickupHeaderV2Repository
+                                                    .getPickUpheaderAssignPickerListNew(companyCodeId, plantId, languageId, warehouseId, dbAssignpickerId, LEVEL_ID, 48L, dates[0], dates[1]);
+                                            if (pickerCountList_48 == null || pickerCountList_48.isEmpty()) {
+                                                IKeyValuePair pickupHeaderPickerByCount = pickupHeaderV2Repository.getAssignPickerNew(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 50L, dates[0], dates[1]);
+                                                if (pickupHeaderPickerByCount != null) {
+                                                    boolean isPickerSame = dbAssignpickerId.equalsIgnoreCase(pickupHeaderPickerByCount.getAssignPicker());
+                                                    if (isPickerSame) {
+                                                        assignPickerList.add(dbAssignpickerId);
+                                                        log.info("assigned Picker: " + assignPickerList.get(0));
+                                                        if (assignPickerList.size() > 0) {
+                                                            break outerLoop;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+//                            List<String> pickerCountList = pickupHeaderV2Repository
+//                                            .getPickUpheaderAssignPickerList(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 48L, dates[0], dates[1]);
+//                            log.info("assigned Picker status_48L: " + pickerCountList);
+//                            if(pickerCountList != null && !pickerCountList.isEmpty()){
+//                                assignPickerList.add(pickerCountList.get(0));
+//                                log.info("assigned Picker: " + assignPickerList.get(0));
+//                                if (assignPickerList.size() > 0) {
+//                                    break outerLoop;
+//                                }
+//                            }
+
+                                    String pickerIds = String.join(",", hhtUserList);
+                                    log.info("48 Status Id Checking User Input's" + hhtUserList);
+                                    IKeyValuePair pickerCountList = pickupHeaderV2Repository.findByAssignPickerId(companyCodeId, plantId, languageId, warehouseId, pickerIds, LEVEL_ID, 48L, dates[0], dates[1]);
+
+                                    if (pickerCountList != null && pickerCountList.getAssignPicker() != null) {
+                                        assignPickerId = pickerCountList.getAssignPicker();
+                                        log.info("AssignPickerId from pickupHeader min count of picker " + assignPickerId);
+                                    }
+                                }
+                                if (assignPickerId == null) {
+                                    if (assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
+                                        assignPickerList.add(hhtUserList.get(0));
+                                    }
+                                    if (assignPickerList != null && !assignPickerList.isEmpty()) {
+                                        assignPickerId = assignPickerList.get(0);
+                                    }
+                                    log.info("assignPickerId: " + assignPickerId);
                                 }
                             }
                         }
-                        if (assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
-                            assignPickerList.add(hhtUserList.get(0));
-                        }
-                        if(assignPickerList != null && !assignPickerList.isEmpty()) {
-                                assignPickerId = assignPickerList.get(0);
-                        }
-                        log.info("assignPickerId: " + assignPickerId);
                     }
+
+                    PickupHeaderV2 newPickupHeader = new PickupHeaderV2();
+                    BeanUtils.copyProperties(orderManagementLine, newPickupHeader, CommonUtils.getNullPropertyNames(orderManagementLine));
+                    long NUM_RAN_CODE = 10;
+                    String PU_NO = getNextRangeNumber(NUM_RAN_CODE, companyCodeId, plantId, languageId, warehouseId);
+                    log.info("PU_NO : " + PU_NO);
+
+                    newPickupHeader.setAssignedPickerId(assignPickerId);
+                    newPickupHeader.setPickupNumber(PU_NO);
+
+                    newPickupHeader.setPickToQty(orderManagementLine.getAllocatedQty());
+                    // PICK_UOM
+                    newPickupHeader.setPickUom(orderManagementLine.getOrderUom());
+
+                    // STATUS_ID
+                    newPickupHeader.setStatusId(48L);
+                    statusDescription = stagingLineV2Repository.getStatusDescription(48L, languageId);
+                    newPickupHeader.setStatusDescription(statusDescription);
+
+                    // ProposedPackbarcode
+                    newPickupHeader.setProposedPackBarCode(orderManagementLine.getProposedPackBarCode());
+
+                    // REF_FIELD_1
+                    newPickupHeader.setReferenceField1(orderManagementLine.getReferenceField1());
+
+                    newPickupHeader.setManufacturerCode(orderManagementLine.getManufacturerCode());
+                    newPickupHeader.setManufacturerName(orderManagementLine.getManufacturerName());
+                    newPickupHeader.setManufacturerPartNo(orderManagementLine.getManufacturerPartNo());
+                    newPickupHeader.setSalesOrderNumber(outboundIntegrationHeader.getSalesOrderNumber());
+                    newPickupHeader.setPickListNumber(outboundIntegrationHeader.getPickListNumber());
+                    newPickupHeader.setSalesInvoiceNumber(orderManagementLine.getSalesInvoiceNumber());
+                    newPickupHeader.setOutboundOrderTypeId(orderManagementLine.getOutboundOrderTypeId());
+                    newPickupHeader.setReferenceDocumentType(outboundIntegrationHeader.getReferenceDocumentType());
+                    newPickupHeader.setSupplierInvoiceNo(orderManagementLine.getSupplierInvoiceNo());
+                    newPickupHeader.setTokenNumber(outboundIntegrationHeader.getTokenNumber());
+                    newPickupHeader.setLevelId(orderManagementLine.getLevelId());
+                    newPickupHeader.setTargetBranchCode(orderManagementLine.getTargetBranchCode());
+                    newPickupHeader.setLineNumber(orderManagementLine.getLineNumber());
+                    newPickupHeader.setImsSaleTypeCode(orderManagementLine.getImsSaleTypeCode());
+
+                    newPickupHeader.setFromBranchCode(outboundIntegrationHeader.getFromBranchCode());
+                    newPickupHeader.setIsCompleted(outboundIntegrationHeader.getIsCompleted());
+                    newPickupHeader.setIsCancelled(outboundIntegrationHeader.getIsCancelled());
+                    newPickupHeader.setMUpdatedOn(outboundIntegrationHeader.getMUpdatedOn());
+                    newPickupHeader.setReferenceField2(String.valueOf(orderManagementLine.getInventoryQty())); // inv_qty
+                    newPickupHeader.setReferenceField3(orderManagementLine.getDescription()); // item_text
+
+                    log.info("PickupHeader Creation Process Started --->");
+                    PickupHeaderV2 createdPickupHeader = pickupHeaderService.createOutboundOrderProcessingPickupHeaderV2(newPickupHeader, orderManagementLine.getPickupCreatedBy());
+                    log.info("PickupHeader Creation Process Completed ---> Values is {} ", createdPickupHeader);
+                    pickupHeaderV2List.add(createdPickupHeader);
+                    orderManagementLineV2Repository.updateOrderManagementLineV2(
+                            companyCodeId, plantId, languageId, warehouseId, preOutboundNo, refDocNumber, partnerCode,
+                            orderManagementLine.getLineNumber(), orderManagementLine.getItemCode(),
+                            48L, statusDescription, assignPickerId, PU_NO, new Date());
                 }
             }
-
-                PickupHeaderV2 newPickupHeader = new PickupHeaderV2();
-                BeanUtils.copyProperties(orderManagementLine, newPickupHeader, CommonUtils.getNullPropertyNames(orderManagementLine));
-                long NUM_RAN_CODE = 10;
-                String PU_NO = getNextRangeNumber(NUM_RAN_CODE, companyCodeId, plantId, languageId, warehouseId);
-                log.info("PU_NO : " + PU_NO);
-
-                newPickupHeader.setAssignedPickerId(assignPickerId);
-                newPickupHeader.setPickupNumber(PU_NO);
-
-                newPickupHeader.setPickToQty(orderManagementLine.getAllocatedQty());
-                // PICK_UOM
-                newPickupHeader.setPickUom(orderManagementLine.getOrderUom());
-
-                // STATUS_ID
-                newPickupHeader.setStatusId(48L);
-                statusDescription = stagingLineV2Repository.getStatusDescription(48L, languageId);
-                newPickupHeader.setStatusDescription(statusDescription);
-
-                // ProposedPackbarcode
-                newPickupHeader.setProposedPackBarCode(orderManagementLine.getProposedPackBarCode());
-
-                // REF_FIELD_1
-                newPickupHeader.setReferenceField1(orderManagementLine.getReferenceField1());
-
-                newPickupHeader.setManufacturerCode(orderManagementLine.getManufacturerCode());
-                newPickupHeader.setManufacturerName(orderManagementLine.getManufacturerName());
-                newPickupHeader.setManufacturerPartNo(orderManagementLine.getManufacturerPartNo());
-                newPickupHeader.setSalesOrderNumber(outboundIntegrationHeader.getSalesOrderNumber());
-                newPickupHeader.setPickListNumber(outboundIntegrationHeader.getPickListNumber());
-                newPickupHeader.setSalesInvoiceNumber(orderManagementLine.getSalesInvoiceNumber());
-                newPickupHeader.setOutboundOrderTypeId(orderManagementLine.getOutboundOrderTypeId());
-                newPickupHeader.setReferenceDocumentType(outboundIntegrationHeader.getReferenceDocumentType());
-                newPickupHeader.setSupplierInvoiceNo(orderManagementLine.getSupplierInvoiceNo());
-                newPickupHeader.setTokenNumber(outboundIntegrationHeader.getTokenNumber());
-                newPickupHeader.setLevelId(orderManagementLine.getLevelId());
-                newPickupHeader.setTargetBranchCode(orderManagementLine.getTargetBranchCode());
-                newPickupHeader.setLineNumber(orderManagementLine.getLineNumber());
-                newPickupHeader.setImsSaleTypeCode(orderManagementLine.getImsSaleTypeCode());
-
-                newPickupHeader.setFromBranchCode(outboundIntegrationHeader.getFromBranchCode());
-                newPickupHeader.setIsCompleted(outboundIntegrationHeader.getIsCompleted());
-                newPickupHeader.setIsCancelled(outboundIntegrationHeader.getIsCancelled());
-                newPickupHeader.setMUpdatedOn(outboundIntegrationHeader.getMUpdatedOn());
-                newPickupHeader.setReferenceField2(String.valueOf(orderManagementLine.getInventoryQty())); // inv_qty
-                newPickupHeader.setReferenceField3(orderManagementLine.getDescription()); // item_text
-
-                log.info("PickupHeader Creation Process Started --->");
-                PickupHeaderV2 createdPickupHeader = pickupHeaderService.createOutboundOrderProcessingPickupHeaderV2(newPickupHeader, orderManagementLine.getPickupCreatedBy());
-                log.info("PickupHeader Creation Process Completed ---> Values is {} ", createdPickupHeader);
-                pickupHeaderV2List.add(createdPickupHeader);
-                orderManagementLineV2Repository.updateOrderManagementLineV2(
-                        companyCodeId, plantId, languageId, warehouseId, preOutboundNo, refDocNumber, partnerCode,
-                        orderManagementLine.getLineNumber(), orderManagementLine.getItemCode(),
-                        48L, statusDescription, assignPickerId, PU_NO, new Date());
-            }
-        }
 
             log.info("PickupHeader Batch All Save Process Started----> " + pickupHeaderV2List.size());
             pickupHeaderV2Repository.saveAll(pickupHeaderV2List);
@@ -2818,10 +2826,10 @@ public class PreOutboundHeaderService extends BaseService {
                 outboundLine.setReferenceDocumentType(preOutboundLine.getReferenceDocumentType());
                 outboundLine.setTargetBranchCode(preOutboundLine.getTargetBranchCode());
                 outboundLine.setBarcodeId(dbOrderManagementLine.getBarcodeId());
-                if(outboundLine.getOutboundOrderTypeId() == 3L) {
+                if (outboundLine.getOutboundOrderTypeId() == 3L) {
                     outboundLine.setCustomerType("INVOICE");
                 }
-                if(outboundLine.getOutboundOrderTypeId() == 0L || outboundLine.getOutboundOrderTypeId() == 1L){
+                if (outboundLine.getOutboundOrderTypeId() == 0L || outboundLine.getOutboundOrderTypeId() == 1L) {
                     outboundLine.setCustomerType("TRANSVERSE");
                 }
 
@@ -2876,10 +2884,10 @@ public class PreOutboundHeaderService extends BaseService {
         outboundHeader.setIsCancelled(outboundIntegrationHeader.getIsCancelled());
         outboundHeader.setMUpdatedOn(outboundHeader.getMUpdatedOn());
 
-        if(outboundHeader.getOutboundOrderTypeId() == 3L) {
+        if (outboundHeader.getOutboundOrderTypeId() == 3L) {
             outboundHeader.setCustomerType("INVOICE");
         }
-        if(outboundHeader.getOutboundOrderTypeId() == 0L || outboundHeader.getOutboundOrderTypeId() == 1L){
+        if (outboundHeader.getOutboundOrderTypeId() == 0L || outboundHeader.getOutboundOrderTypeId() == 1L) {
             outboundHeader.setCustomerType("TRANSVERSE");
         }
 
@@ -3020,43 +3028,43 @@ public class PreOutboundHeaderService extends BaseService {
         try {
 //        Warehouse warehouse = getWarehouse(outboundIntegrationHeader.getWarehouseID());
 
-        PreOutboundLineV2 preOutboundLine = new PreOutboundLineV2();
+            PreOutboundLineV2 preOutboundLine = new PreOutboundLineV2();
             BeanUtils.copyProperties(outboundIntegrationLine, preOutboundLine, CommonUtils.getNullPropertyNames(outboundIntegrationLine));
-        preOutboundLine.setLanguageId(languageId);
-        preOutboundLine.setCompanyCodeId(companyCodeId);
-        preOutboundLine.setPlantId(plantId);
+            preOutboundLine.setLanguageId(languageId);
+            preOutboundLine.setCompanyCodeId(companyCodeId);
+            preOutboundLine.setPlantId(plantId);
 
-        // WH_ID
-        preOutboundLine.setWarehouseId(outboundIntegrationHeader.getWarehouseID());
+            // WH_ID
+            preOutboundLine.setWarehouseId(outboundIntegrationHeader.getWarehouseID());
 
-        // PRE_IB_NO
-        preOutboundLine.setPreOutboundNo(preOutboundNo);
+            // PRE_IB_NO
+            preOutboundLine.setPreOutboundNo(preOutboundNo);
 
-        // REF_DOC_NO
-        preOutboundLine.setRefDocNumber(outboundIntegrationHeader.getRefDocumentNo());
+            // REF_DOC_NO
+            preOutboundLine.setRefDocNumber(outboundIntegrationHeader.getRefDocumentNo());
 
-        // OB_ORD_TYP_ID
-        preOutboundLine.setOutboundOrderTypeId(Long.valueOf(outboundIntegrationHeader.getOutboundOrderTypeID()));
+            // OB_ORD_TYP_ID
+            preOutboundLine.setOutboundOrderTypeId(Long.valueOf(outboundIntegrationHeader.getOutboundOrderTypeID()));
 
-        // IB__LINE_NO
-        preOutboundLine.setLineNumber(outboundIntegrationLine.getLineReference());
+            // IB__LINE_NO
+            preOutboundLine.setLineNumber(outboundIntegrationLine.getLineReference());
 
-        // ITM_CODE
-        preOutboundLine.setItemCode(dbBomLine.getChildItemCode());
-        preOutboundLine.setManufacturerName(outboundIntegrationLine.getManufacturerName());
+            // ITM_CODE
+            preOutboundLine.setItemCode(dbBomLine.getChildItemCode());
+            preOutboundLine.setManufacturerName(outboundIntegrationLine.getManufacturerName());
 
-        // ITEM_TEXT - Pass CHL_ITM_CODE as ITM_CODE in IMBASICDATA1 table and fetch ITEM_TEXT and insert
-        AuthToken authTokenForMastersService = authTokenService.getMastersServiceAuthToken();
-        //HAREESH 27-08-2022 - bom line creation get item description based on child item code change
+            // ITEM_TEXT - Pass CHL_ITM_CODE as ITM_CODE in IMBASICDATA1 table and fetch ITEM_TEXT and insert
+            AuthToken authTokenForMastersService = authTokenService.getMastersServiceAuthToken();
+            //HAREESH 27-08-2022 - bom line creation get item description based on child item code change
 
-        ImBasicData imBasicData = new ImBasicData();
-        imBasicData.setCompanyCodeId(companyCodeId);
-        imBasicData.setPlantId(plantId);
-        imBasicData.setLanguageId(languageId);
-        imBasicData.setWarehouseId(outboundIntegrationHeader.getWarehouseID());
-        imBasicData.setItemCode(dbBomLine.getChildItemCode());
-        imBasicData.setManufacturerName(outboundIntegrationLine.getManufacturerName());
-        ImBasicData1 imBasicData1 = mastersService.getImBasicData1ByItemCodeV2(imBasicData, authTokenForMastersService.getAccess_token());
+            ImBasicData imBasicData = new ImBasicData();
+            imBasicData.setCompanyCodeId(companyCodeId);
+            imBasicData.setPlantId(plantId);
+            imBasicData.setLanguageId(languageId);
+            imBasicData.setWarehouseId(outboundIntegrationHeader.getWarehouseID());
+            imBasicData.setItemCode(dbBomLine.getChildItemCode());
+            imBasicData.setManufacturerName(outboundIntegrationLine.getManufacturerName());
+            ImBasicData1 imBasicData1 = mastersService.getImBasicData1ByItemCodeV2(imBasicData, authTokenForMastersService.getAccess_token());
 
 //        ImBasicData1 imBasicData1 =
 //                mastersService.getImBasicData1ByItemCodeV2(dbBomLine.getChildItemCode(),
@@ -3066,75 +3074,75 @@ public class PreOutboundHeaderService extends BaseService {
 //                        outboundIntegrationHeader.getWarehouseID(),
 //                        outboundIntegrationLine.getManufacturerName(),
 //                        authTokenForMastersService.getAccess_token());
-        if (imBasicData1 != null) {
-            preOutboundLine.setDescription(imBasicData1.getDescription());
-            // MFR
-            preOutboundLine.setManufacturerPartNo(imBasicData1.getManufacturerPartNo());
-        }
+            if (imBasicData1 != null) {
+                preOutboundLine.setDescription(imBasicData1.getDescription());
+                // MFR
+                preOutboundLine.setManufacturerPartNo(imBasicData1.getManufacturerPartNo());
+            }
 
-        // PARTNER_CODE
-        preOutboundLine.setPartnerCode(outboundIntegrationHeader.getPartnerCode());
+            // PARTNER_CODE
+            preOutboundLine.setPartnerCode(outboundIntegrationHeader.getPartnerCode());
 
-        // ORD_QTY
-        double orderQuantity = outboundIntegrationLine.getOrderedQty() * dbBomLine.getChildItemQuantity();
-        preOutboundLine.setOrderQty(orderQuantity);
+            // ORD_QTY
+            double orderQuantity = outboundIntegrationLine.getOrderedQty() * dbBomLine.getChildItemQuantity();
+            preOutboundLine.setOrderQty(orderQuantity);
 
-        // ORD_UOM
-        preOutboundLine.setOrderUom(outboundIntegrationLine.getUom());
+            // ORD_UOM
+            preOutboundLine.setOrderUom(outboundIntegrationLine.getUom());
 
-        // REQ_DEL_DATE
-        preOutboundLine.setRequiredDeliveryDate(outboundIntegrationHeader.getRequiredDeliveryDate());
+            // REQ_DEL_DATE
+            preOutboundLine.setRequiredDeliveryDate(outboundIntegrationHeader.getRequiredDeliveryDate());
 
-        // STCK_TYP_ID
-        preOutboundLine.setStockTypeId(1L);
+            // STCK_TYP_ID
+            preOutboundLine.setStockTypeId(1L);
 
-        // SP_ST_IND_ID
-        preOutboundLine.setSpecialStockIndicatorId(1L);
+            // SP_ST_IND_ID
+            preOutboundLine.setSpecialStockIndicatorId(1L);
 
-        // STATUS_ID
-        preOutboundLine.setStatusId(39L);
+            // STATUS_ID
+            preOutboundLine.setStatusId(39L);
 
-        IDescriptionProjection description = stagingLineV2Repository.getDescription(preOutboundLine.getCompanyCodeId(),
-                preOutboundLine.getLanguageId(),
-                preOutboundLine.getPlantId(),
-                preOutboundLine.getWarehouseId());
+            IDescriptionProjection description = stagingLineV2Repository.getDescription(preOutboundLine.getCompanyCodeId(),
+                    preOutboundLine.getLanguageId(),
+                    preOutboundLine.getPlantId(),
+                    preOutboundLine.getWarehouseId());
 
-        statusDescription = stagingLineV2Repository.getStatusDescription(39L, languageId);
-        preOutboundLine.setStatusDescription(statusDescription);
+            statusDescription = stagingLineV2Repository.getStatusDescription(39L, languageId);
+            preOutboundLine.setStatusDescription(statusDescription);
 
-        preOutboundLine.setCompanyDescription(description.getCompanyDesc());
-        preOutboundLine.setPlantDescription(description.getPlantDesc());
-        preOutboundLine.setWarehouseDescription(description.getWarehouseDesc());
+            preOutboundLine.setCompanyDescription(description.getCompanyDesc());
+            preOutboundLine.setPlantDescription(description.getPlantDesc());
+            preOutboundLine.setWarehouseDescription(description.getWarehouseDesc());
 
-        preOutboundLine.setMiddlewareId(outboundIntegrationLine.getMiddlewareId());
-        preOutboundLine.setMiddlewareHeaderId(outboundIntegrationLine.getMiddlewareHeaderId());
-        preOutboundLine.setMiddlewareTable(outboundIntegrationLine.getMiddlewareTable());
-        preOutboundLine.setReferenceDocumentType(outboundIntegrationLine.getReferenceDocumentType());
-        preOutboundLine.setSalesInvoiceNumber(outboundIntegrationLine.getSalesInvoiceNo());
-        preOutboundLine.setManufacturerFullName(outboundIntegrationLine.getManufacturerFullName());
-        preOutboundLine.setManufacturerName(outboundIntegrationLine.getManufacturerName());
-        preOutboundLine.setManufacturerCode(outboundIntegrationLine.getManufacturerCode());
-        preOutboundLine.setPickListNumber(outboundIntegrationLine.getPickListNo());
-        preOutboundLine.setSalesOrderNumber(outboundIntegrationLine.getSalesOrderNumber());
-        preOutboundLine.setSupplierInvoiceNo(outboundIntegrationLine.getSupplierInvoiceNo());
-        preOutboundLine.setTokenNumber(outboundIntegrationHeader.getTokenNumber());
-        preOutboundLine.setTargetBranchCode(outboundIntegrationHeader.getTargetBranchCode());
+            preOutboundLine.setMiddlewareId(outboundIntegrationLine.getMiddlewareId());
+            preOutboundLine.setMiddlewareHeaderId(outboundIntegrationLine.getMiddlewareHeaderId());
+            preOutboundLine.setMiddlewareTable(outboundIntegrationLine.getMiddlewareTable());
+            preOutboundLine.setReferenceDocumentType(outboundIntegrationLine.getReferenceDocumentType());
+            preOutboundLine.setSalesInvoiceNumber(outboundIntegrationLine.getSalesInvoiceNo());
+            preOutboundLine.setManufacturerFullName(outboundIntegrationLine.getManufacturerFullName());
+            preOutboundLine.setManufacturerName(outboundIntegrationLine.getManufacturerName());
+            preOutboundLine.setManufacturerCode(outboundIntegrationLine.getManufacturerCode());
+            preOutboundLine.setPickListNumber(outboundIntegrationLine.getPickListNo());
+            preOutboundLine.setSalesOrderNumber(outboundIntegrationLine.getSalesOrderNumber());
+            preOutboundLine.setSupplierInvoiceNo(outboundIntegrationLine.getSupplierInvoiceNo());
+            preOutboundLine.setTokenNumber(outboundIntegrationHeader.getTokenNumber());
+            preOutboundLine.setTargetBranchCode(outboundIntegrationHeader.getTargetBranchCode());
 
-        preOutboundLine.setTransferOrderNo(outboundIntegrationLine.getTransferOrderNo());
-        preOutboundLine.setReturnOrderNo(outboundIntegrationLine.getReturnOrderNo());
-        preOutboundLine.setIsCompleted(outboundIntegrationLine.getIsCompleted());
-        preOutboundLine.setIsCancelled(outboundIntegrationLine.getIsCancelled());
+            preOutboundLine.setTransferOrderNo(outboundIntegrationLine.getTransferOrderNo());
+            preOutboundLine.setReturnOrderNo(outboundIntegrationLine.getReturnOrderNo());
+            preOutboundLine.setIsCompleted(outboundIntegrationLine.getIsCompleted());
+            preOutboundLine.setIsCancelled(outboundIntegrationLine.getIsCancelled());
 
-        // REF_FIELD_1
-        preOutboundLine.setReferenceField1(outboundIntegrationLine.getRefField1ForOrderType());
+            // REF_FIELD_1
+            preOutboundLine.setReferenceField1(outboundIntegrationLine.getRefField1ForOrderType());
 
-        // REF_FIELD_2
-        preOutboundLine.setReferenceField2("BOM");
+            // REF_FIELD_2
+            preOutboundLine.setReferenceField2("BOM");
 
-        preOutboundLine.setDeletionIndicator(0L);
-        preOutboundLine.setCreatedBy("MW_AMS");
-        preOutboundLine.setCreatedOn(new Date());
-        return preOutboundLine;
+            preOutboundLine.setDeletionIndicator(0L);
+            preOutboundLine.setCreatedBy("MW_AMS");
+            preOutboundLine.setCreatedOn(new Date());
+            return preOutboundLine;
         } catch (Exception e) {
             log.error("PreOutBoundLine Create [BOM] Exception : " + e.toString());
             throw e;
@@ -3450,17 +3458,17 @@ public class PreOutboundHeaderService extends BaseService {
      */
     //cancel order PreOutBoundHeader
     public PreOutboundHeaderV2 cancelPreOutboundHeader(String companyCodeId, String languageId, String plantId, String warehouseId,
-                                                       String refDocNumber, String  preOutboundNo, String loginUserID, String remarks) throws Exception {
+                                                       String refDocNumber, String preOutboundNo, String loginUserID, String remarks) throws Exception {
         PreOutboundHeaderV2 preOutboundHeaderV2 =
                 preOutboundHeaderV2Repository.findByCompanyCodeIdAndPlantIdAndLanguageIdAndWarehouseIdAndRefDocNumberAndPreOutboundNoAndDeletionIndicator(
-                        companyCodeId, plantId, languageId, warehouseId, refDocNumber,  preOutboundNo,0L);
+                        companyCodeId, plantId, languageId, warehouseId, refDocNumber, preOutboundNo, 0L);
         log.info("PickList Cancellation - preOutboundHeaderV2: " + preOutboundHeaderV2);
         if (preOutboundHeaderV2 != null) {
             preOutboundHeaderV2.setUpdatedBy(loginUserID);
             preOutboundHeaderV2.setUpdatedOn(new Date());
             preOutboundHeaderV2.setStatusId(96L);           //Order Cancelled
             statusDescription = stagingLineV2Repository.getStatusDescription(96L, languageId);
-            if(remarks != null) {
+            if (remarks != null) {
                 preOutboundHeaderV2.setReferenceField1(remarks);
             }
             preOutboundHeaderV2.setStatusDescription(statusDescription);
@@ -3528,9 +3536,9 @@ public class PreOutboundHeaderService extends BaseService {
         log.info("PickupLineV2 Deleted SuccessFully" + pickupLineV2);
         List<String> pickuplineItemCodeMfrNameList = new ArrayList<>();
         List<String> pickuplineLineNoItemCodeMfrNameList = new ArrayList<>();
-        if(pickupLineV2 != null && !pickupLineV2.isEmpty()){
-            for(PickupLineV2 pickupLine : pickupLineV2) {
-                pickuplineItemCodeMfrNameList.add(pickupLine.getItemCode()+pickupLine.getManufacturerName());
+        if (pickupLineV2 != null && !pickupLineV2.isEmpty()) {
+            for (PickupLineV2 pickupLine : pickupLineV2) {
+                pickuplineItemCodeMfrNameList.add(pickupLine.getItemCode() + pickupLine.getManufacturerName());
                 InventoryV2 inventory = inventoryService.getInventoryV2(pickupLine.getCompanyCodeId(), pickupLine.getPlantId(), pickupLine.getLanguageId(),
                         pickupLine.getWarehouseId(), pickupLine.getPickedPackCode(), pickupLine.getItemCode(), pickupLine.getPickedStorageBin(), pickupLine.getManufacturerName());
 
@@ -3542,15 +3550,15 @@ public class PreOutboundHeaderService extends BaseService {
                         n.getLineNumber().equals(pickupLine.getLineNumber())).collect(Collectors.toList());
                 Double PICK_CNF_QTY = 0D;
                 Double ORD_QTY = 0D;
-                if(filteredList != null && !filteredList.isEmpty()){
-                    PICK_CNF_QTY = filteredList.stream().mapToDouble(a->a.getPickConfirmQty()).sum();
+                if (filteredList != null && !filteredList.isEmpty()) {
+                    PICK_CNF_QTY = filteredList.stream().mapToDouble(a -> a.getPickConfirmQty()).sum();
                 }
-                if(filteredPreOutboundLineList != null && !filteredPreOutboundLineList.isEmpty()){
-                    ORD_QTY = filteredPreOutboundLineList.stream().mapToDouble(n->n.getOrderQty()).sum();
+                if (filteredPreOutboundLineList != null && !filteredPreOutboundLineList.isEmpty()) {
+                    ORD_QTY = filteredPreOutboundLineList.stream().mapToDouble(n -> n.getOrderQty()).sum();
                 }
                 boolean equalQty = PICK_CNF_QTY.equals(ORD_QTY);
                 log.info("PICK_CNF_QTY, ORD_TY, EqualQty Condition: " + PICK_CNF_QTY + ", " + ORD_QTY + ", " + equalQty);
-                if(equalQty) {
+                if (equalQty) {
                     if (inventory != null) {
                         Double INV_QTY = (inventory.getInventoryQuantity() != null ? inventory.getInventoryQuantity() : 0) + (pickupLine.getPickConfirmQty() != null ? pickupLine.getPickConfirmQty() : 0);
                         if (INV_QTY < 0) {
@@ -3573,10 +3581,10 @@ public class PreOutboundHeaderService extends BaseService {
                         log.info("InventoryV2 created : " + updateInventoryV2);
                     }
                 }
-                if(!equalQty) {
-                    String itmMfrNameLineNo = pickupLine.getItemCode()+pickupLine.getManufacturerName()+pickupLine.getLineNumber();
-                    List<String> filterList = pickuplineLineNoItemCodeMfrNameList.stream().filter(a->a.equalsIgnoreCase(itmMfrNameLineNo)).collect(Collectors.toList());
-                    if(filterList.size() == 0) {
+                if (!equalQty) {
+                    String itmMfrNameLineNo = pickupLine.getItemCode() + pickupLine.getManufacturerName() + pickupLine.getLineNumber();
+                    List<String> filterList = pickuplineLineNoItemCodeMfrNameList.stream().filter(a -> a.equalsIgnoreCase(itmMfrNameLineNo)).collect(Collectors.toList());
+                    if (filterList.size() == 0) {
                         if (inventory != null) {
                             Double INV_QTY = (inventory.getInventoryQuantity() != null ? inventory.getInventoryQuantity() : 0) + ORD_QTY;
                             if (INV_QTY < 0) {
@@ -3620,7 +3628,7 @@ public class PreOutboundHeaderService extends BaseService {
                     log.info("ItmMfrName: " + itmMfrName);
                     List<String> itmPresent = pickuplineItemCodeMfrNameList.stream().filter(a -> a.equalsIgnoreCase(itmMfrName)).collect(Collectors.toList());
                     log.info("itmPresent: " + itmPresent);
-                    if(itmPresent.size() == 0){
+                    if (itmPresent.size() == 0) {
                         InventoryV2 inventory = inventoryService.getInventoryV2(dbOrderManagementLine.getCompanyCodeId(), dbOrderManagementLine.getPlantId(), dbOrderManagementLine.getLanguageId(),
                                 dbOrderManagementLine.getWarehouseId(), dbOrderManagementLine.getProposedPackBarCode(), dbOrderManagementLine.getItemCode(),
                                 dbOrderManagementLine.getProposedStorageBin(), dbOrderManagementLine.getManufacturerName());
@@ -3664,19 +3672,19 @@ public class PreOutboundHeaderService extends BaseService {
         log.info("InventoryMovement Deleted SuccessFully" + inventoryMovement);
 
         PickListCancellation pickListCancellation = new PickListCancellation();
-        if(pickupLineV2 != null && !pickupLineV2.isEmpty()){
+        if (pickupLineV2 != null && !pickupLineV2.isEmpty()) {
             pickListCancellation.setOldPickupLineList(pickupLineV2);
         }
-        if(qualityLineV2 != null && !qualityLineV2.isEmpty()) {
+        if (qualityLineV2 != null && !qualityLineV2.isEmpty()) {
             pickListCancellation.setOldQualityLineList(qualityLineV2);
         }
-        if(outboundHeaderV2 != null) {
+        if (outboundHeaderV2 != null) {
             pickListCancellation.setOldOutboundHeader(outboundHeaderV2);
         }
-        if(outboundLineV2 != null && !outboundLineV2.isEmpty()){
+        if (outboundLineV2 != null && !outboundLineV2.isEmpty()) {
             pickListCancellation.setOldOutboundLineList(outboundLineV2);
         }
-        if(orderManagementLine != null && !orderManagementLine.isEmpty()){
+        if (orderManagementLine != null && !orderManagementLine.isEmpty()) {
             pickListCancellation.setOldOrderManagementLineList(orderManagementLine);
         }
         pickListCancellation.setOldPickListNumber(oldPickListNumber);
@@ -3699,53 +3707,53 @@ public class PreOutboundHeaderService extends BaseService {
                                            String oldPickListNumber, String newPickListNumber, String newPreOutboundNo,
                                            PickListCancellation pickListCancellation,
                                            String loginUserID) throws Exception {
-    List<PickupLineV2> pickupLineV2 = pickListCancellation.getOldPickupLineList();
-    List<QualityLineV2> qualityLineV2 = pickListCancellation.getOldQualityLineList();
-    OutboundHeaderV2 outboundHeaderV2 = pickListCancellation.getOldOutboundHeader();
-    List<OutboundLineV2> outboundLineV2 = pickListCancellation.getOldOutboundLineList();
-    List<OrderManagementLineV2> orderManagementLine = pickListCancellation.getOldOrderManagementLineList();
+        List<PickupLineV2> pickupLineV2 = pickListCancellation.getOldPickupLineList();
+        List<QualityLineV2> qualityLineV2 = pickListCancellation.getOldQualityLineList();
+        OutboundHeaderV2 outboundHeaderV2 = pickListCancellation.getOldOutboundHeader();
+        List<OutboundLineV2> outboundLineV2 = pickListCancellation.getOldOutboundLineList();
+        List<OrderManagementLineV2> orderManagementLine = pickListCancellation.getOldOrderManagementLineList();
         //PickUpLine Creation
         List<PickupLineV2> createNewPickUpLineList = null;
-        if(pickupLineV2 != null && !pickupLineV2.isEmpty()) {
+        if (pickupLineV2 != null && !pickupLineV2.isEmpty()) {
             List<PickupHeaderV2> newPickupHeaderList = pickupHeaderService.getPickupHeaderForPickListCancellationV2(companyCodeId, plantId, languageId, warehouseId, newPickListNumber, newPreOutboundNo);
             log.info("newPickupHeaderList: " + newPickupHeaderList);
 
             List<AddPickupLine> newPickupLineList = new ArrayList<>();
-            if(newPickupHeaderList != null && !newPickupHeaderList.isEmpty()){
-                for(PickupHeaderV2 pickupHeaderV2 : newPickupHeaderList) {
+            if (newPickupHeaderList != null && !newPickupHeaderList.isEmpty()) {
+                for (PickupHeaderV2 pickupHeaderV2 : newPickupHeaderList) {
                     List<PickupLineV2> pickupLinePresent =
                             pickupLineV2
                                     .stream()
-                                    .filter(n->n.getItemCode().equalsIgnoreCase(pickupHeaderV2.getItemCode()) && n.getManufacturerName().equalsIgnoreCase(pickupHeaderV2.getManufacturerName()))
+                                    .filter(n -> n.getItemCode().equalsIgnoreCase(pickupHeaderV2.getItemCode()) && n.getManufacturerName().equalsIgnoreCase(pickupHeaderV2.getManufacturerName()))
                                     .collect(Collectors.toList());
                     log.info("Pickup Line present for that itemCode & MFR_Name: " + pickupLinePresent);
 
-                    if(pickupLinePresent != null && !pickupLinePresent.isEmpty()){
-                    AddPickupLine newPickupLine = new AddPickupLine();
-                    BeanUtils.copyProperties(pickupHeaderV2, newPickupLine, CommonUtils.getNullPropertyNames(pickupHeaderV2));
-                    Double oldPickConfirmQty = pickupLinePresent.get(0).getPickConfirmQty();
-                    Double newPickConfirmQty = pickupHeaderV2.getPickToQty();
-                    if(oldPickConfirmQty < newPickConfirmQty){
+                    if (pickupLinePresent != null && !pickupLinePresent.isEmpty()) {
+                        AddPickupLine newPickupLine = new AddPickupLine();
+                        BeanUtils.copyProperties(pickupHeaderV2, newPickupLine, CommonUtils.getNullPropertyNames(pickupHeaderV2));
+                        Double oldPickConfirmQty = pickupLinePresent.get(0).getPickConfirmQty();
+                        Double newPickConfirmQty = pickupHeaderV2.getPickToQty();
+                        if (oldPickConfirmQty < newPickConfirmQty) {
 //                        Double pickConfirmQty = newPickConfirmQty - oldPickConfirmQty;
-                        newPickupLine.setPickConfirmQty(oldPickConfirmQty);
-                        newPickupLine.setAllocatedQty(oldPickConfirmQty);
-                        newPickupLine.setPickQty(String.valueOf(oldPickConfirmQty));
-                    }
-                    if(oldPickConfirmQty >= newPickConfirmQty){
-                        newPickupLine.setPickConfirmQty(newPickConfirmQty);
-                        newPickupLine.setAllocatedQty(newPickConfirmQty);
-                        newPickupLine.setPickQty(String.valueOf(newPickConfirmQty));
-                    }
-                    newPickupLine.setCompanyCodeId(Long.valueOf(pickupHeaderV2.getCompanyCodeId()));
-                    newPickupLine.setPickedStorageBin(pickupHeaderV2.getProposedStorageBin());
-                    newPickupLine.setPickupNumber(pickupHeaderV2.getPickupNumber());
-                    newPickupLine.setActualHeNo(pickupLinePresent.get(0).getActualHeNo());
-                    newPickupLine.setPickedPackCode(pickupHeaderV2.getProposedPackBarCode());
-                    newPickupLineList.add(newPickupLine);
+                            newPickupLine.setPickConfirmQty(oldPickConfirmQty);
+                            newPickupLine.setAllocatedQty(oldPickConfirmQty);
+                            newPickupLine.setPickQty(String.valueOf(oldPickConfirmQty));
+                        }
+                        if (oldPickConfirmQty >= newPickConfirmQty) {
+                            newPickupLine.setPickConfirmQty(newPickConfirmQty);
+                            newPickupLine.setAllocatedQty(newPickConfirmQty);
+                            newPickupLine.setPickQty(String.valueOf(newPickConfirmQty));
+                        }
+                        newPickupLine.setCompanyCodeId(Long.valueOf(pickupHeaderV2.getCompanyCodeId()));
+                        newPickupLine.setPickedStorageBin(pickupHeaderV2.getProposedStorageBin());
+                        newPickupLine.setPickupNumber(pickupHeaderV2.getPickupNumber());
+                        newPickupLine.setActualHeNo(pickupLinePresent.get(0).getActualHeNo());
+                        newPickupLine.setPickedPackCode(pickupHeaderV2.getProposedPackBarCode());
+                        newPickupLineList.add(newPickupLine);
                     }
                 }
             }
-            if(newPickupLineList != null && !newPickupLineList.isEmpty()){
+            if (newPickupLineList != null && !newPickupLineList.isEmpty()) {
 //                createNewPickUpLineList = pickupLineService.createPickupLineV2(newPickupLineList, loginUserID);
                 createNewPickUpLineList = pickupLineService.createPickupLineNonCBMPickListCancellationV2(newPickupLineList, loginUserID);
                 log.info("CreatedPickUpLine List : " + createNewPickUpLineList);
@@ -3753,32 +3761,32 @@ public class PreOutboundHeaderService extends BaseService {
         }
 
         //Quality Line Creation
-        if(qualityLineV2 != null && !qualityLineV2.isEmpty()) {
+        if (qualityLineV2 != null && !qualityLineV2.isEmpty()) {
             List<QualityHeaderV2> newQualityHeaderList = qualityHeaderService.getQualityHeaderForPickListCancellationV2(companyCodeId, plantId, languageId, warehouseId, newPickListNumber, newPreOutboundNo);
             log.info("NewQualityHeaderList: " + newQualityHeaderList);
 
             List<AddQualityLineV2> newQualityLineList = new ArrayList<>();
-            if(newQualityHeaderList != null && !newQualityHeaderList.isEmpty()){
-                for(QualityHeaderV2 qualityHeader : newQualityHeaderList) {
+            if (newQualityHeaderList != null && !newQualityHeaderList.isEmpty()) {
+                for (QualityHeaderV2 qualityHeader : newQualityHeaderList) {
                     List<QualityLineV2> qualityLinePresent =
                             qualityLineV2
                                     .stream()
-                                    .filter(n->n.getItemCode().equalsIgnoreCase(qualityHeader.getReferenceField4()) && n.getManufacturerName().equalsIgnoreCase(qualityHeader.getManufacturerName()))
+                                    .filter(n -> n.getItemCode().equalsIgnoreCase(qualityHeader.getReferenceField4()) && n.getManufacturerName().equalsIgnoreCase(qualityHeader.getManufacturerName()))
                                     .collect(Collectors.toList());
                     log.info("Quality Line Present for that itemCode and MFR_Name: " + qualityLinePresent);
 
-                    if(qualityLinePresent != null && !qualityLinePresent.isEmpty()){
+                    if (qualityLinePresent != null && !qualityLinePresent.isEmpty()) {
                         AddQualityLineV2 newQualityLine = new AddQualityLineV2();
                         BeanUtils.copyProperties(qualityHeader, newQualityLine, CommonUtils.getNullPropertyNames(qualityHeader));
 
                         Double oldPickConfirmQty = qualityLinePresent.get(0).getPickConfirmQty();
                         Double newPickConfirmQty = Double.valueOf(qualityHeader.getQcToQty());
-                        if(oldPickConfirmQty < newPickConfirmQty){
+                        if (oldPickConfirmQty < newPickConfirmQty) {
 //                            Double pickConfirmQty = newPickConfirmQty - oldPickConfirmQty;
                             newQualityLine.setPickConfirmQty(oldPickConfirmQty);
                             newQualityLine.setQualityQty(Double.valueOf(oldPickConfirmQty));
                         }
-                        if(oldPickConfirmQty >= newPickConfirmQty){
+                        if (oldPickConfirmQty >= newPickConfirmQty) {
                             newQualityLine.setPickConfirmQty(Double.valueOf(newPickConfirmQty));
                             newQualityLine.setQualityQty(Double.valueOf(newPickConfirmQty));
                         }
@@ -3788,14 +3796,14 @@ public class PreOutboundHeaderService extends BaseService {
                         newQualityLine.setManufacturerName(qualityHeader.getManufacturerName());
                         newQualityLine.setPickPackBarCode(qualityHeader.getReferenceField2());
                         newQualityLine.setQualityInspectionNo(qualityHeader.getQualityInspectionNo());
-                        if(qualityHeader.getReferenceField5() != null) {
+                        if (qualityHeader.getReferenceField5() != null) {
                             newQualityLine.setLineNumber(Long.valueOf(qualityHeader.getReferenceField5()));
                         }
                         newQualityLineList.add(newQualityLine);
                     }
                 }
             }
-            if(newQualityLineList != null && !newQualityLineList.isEmpty()) {
+            if (newQualityLineList != null && !newQualityLineList.isEmpty()) {
                 List<QualityLineV2> createNewQualityLineList = qualityLineService.createQualityLineV2(newQualityLineList, loginUserID);
                 log.info("Created Quality Line List : " + createNewQualityLineList);
             }
@@ -3821,7 +3829,7 @@ public class PreOutboundHeaderService extends BaseService {
      */
     //Delete Old PickList records and insert new picklist data
     public PickListCancellation pickListCancellationNew(String companyCodeId, String plantId, String languageId, String warehouseId,
-                                                         String oldPickListNumber, String newPickListNumber, String oldPreOutboundNo, String loginUserID) {
+                                                        String oldPickListNumber, String newPickListNumber, String oldPreOutboundNo, String loginUserID) {
 
         try {
             log.info("PickList Cancellation Initiated---> " + companyCodeId + "," + plantId + "," + languageId + "," + warehouseId + "," + oldPickListNumber + "," + oldPreOutboundNo);
@@ -4042,33 +4050,33 @@ public class PreOutboundHeaderService extends BaseService {
     private void insertNewPickListCancelRecord(OutboundHeaderV2 outboundHeaderV2, List<OutboundLineV2> outboundLineV2List, List<PickupLineV2> oldPickupLineList,
                                                List<PickupLineV2> newPickupLineList, List<OrderManagementLineV2> orderManagementLineList,
                                                String companyCodeId, String plantId, String languageId, String warehouseId,
-                                               String oldPickListNumber, String newPickListNumber){
+                                               String oldPickListNumber, String newPickListNumber) {
         log.info("Insert Record for PickList Cancellation Started");
         String loginUserID = null;
         Long oldObLineCount = 0L;
         Long newObLineCount = 0L;
         Long oldPickLineCount = 0L;
         Long newPickLineCount = 0L;
-        if(outboundLineV2List != null && !outboundLineV2List.isEmpty()){            //old OrderLines Count
+        if (outboundLineV2List != null && !outboundLineV2List.isEmpty()) {            //old OrderLines Count
             oldObLineCount = outboundLineV2List.stream().count();
         }
-        if(oldPickupLineList != null && !oldPickupLineList.isEmpty()) {             //old PickedLines Count
+        if (oldPickupLineList != null && !oldPickupLineList.isEmpty()) {             //old PickedLines Count
             oldPickLineCount = oldPickupLineList.stream().count();
         }
         List<OutboundLineV2> newOutboundLineList = outboundLineService.getOutboundLineV2(companyCodeId, plantId, languageId, warehouseId, newPickListNumber);               //Fetch New OrderLines
-        if(newOutboundLineList != null && !newOutboundLineList.isEmpty()) {         //new OrderLines Count
+        if (newOutboundLineList != null && !newOutboundLineList.isEmpty()) {         //new OrderLines Count
             newObLineCount = newOutboundLineList.stream().count();
         }
-        if(newPickupLineList != null && !newPickupLineList.isEmpty()) {             //new PickedLines Count
+        if (newPickupLineList != null && !newPickupLineList.isEmpty()) {             //new PickedLines Count
             newPickLineCount = newPickupLineList.stream().count();
         }
 
-        if(outboundHeaderV2 != null) {
+        if (outboundHeaderV2 != null) {
             loginUserID = outboundHeaderV2.getCreatedBy();
             PickListHeader pickListHeader = new PickListHeader();
             BeanUtils.copyProperties(outboundHeaderV2, pickListHeader, CommonUtils.getNullPropertyNames(outboundHeaderV2));
             OutboundHeaderV2 newOutboundHeader = outboundHeaderService.getOutboundHeaderV2(companyCodeId, plantId, languageId, newPickListNumber, warehouseId);         //Fetch New Order Details - Header
-            if(newOutboundHeader != null) {
+            if (newOutboundHeader != null) {
                 loginUserID = newOutboundHeader.getCreatedBy();
                 pickListHeader.setOldPreOutboundNo(outboundHeaderV2.getPreOutboundNo());
                 pickListHeader.setOldRefDocNumber(outboundHeaderV2.getRefDocNumber());
@@ -4114,7 +4122,7 @@ public class PreOutboundHeaderService extends BaseService {
             List<String> newItmMfrNameList2 = new ArrayList<>();
             List<String> filterOldList2 = new ArrayList<>();
             List<String> filterNewList2 = new ArrayList<>();
-            if(oldPickupLineList != null && !oldPickupLineList.isEmpty()) {
+            if (oldPickupLineList != null && !oldPickupLineList.isEmpty()) {
                 if (newPickupLineList != null && !newPickupLineList.isEmpty()) {
                     for (PickupLineV2 pickupLineV2 : oldPickupLineList) {
                         for (PickupLineV2 newPickupLineV2 : newPickupLineList) {
@@ -4151,7 +4159,7 @@ public class PreOutboundHeaderService extends BaseService {
                                 dbPickListLine.setPickListCancelLineId(System.currentTimeMillis());
 
                                 createPickListLineList.add(dbPickListLine);
-                                createdItmMfrNameList.add(newPickupLineV2.getItemCode()+newPickupLineV2.getManufacturerName());
+                                createdItmMfrNameList.add(newPickupLineV2.getItemCode() + newPickupLineV2.getManufacturerName());
                             }
                         }
                     }
@@ -4160,15 +4168,15 @@ public class PreOutboundHeaderService extends BaseService {
                     }
                     log.info("NewPickList : " + newItmMfrNameList);
                     log.info("CreatedPickList : " + createdItmMfrNameList);
-                    if(createdItmMfrNameList != null && !createdItmMfrNameList.isEmpty()){
-                        for(String itmMfrName : createdItmMfrNameList){
-                            boolean newItmPresent = newItmMfrNameList.stream().anyMatch(a->a.equalsIgnoreCase(itmMfrName));
-                            if(!newItmPresent){
+                    if (createdItmMfrNameList != null && !createdItmMfrNameList.isEmpty()) {
+                        for (String itmMfrName : createdItmMfrNameList) {
+                            boolean newItmPresent = newItmMfrNameList.stream().anyMatch(a -> a.equalsIgnoreCase(itmMfrName));
+                            if (!newItmPresent) {
                                 filterNewList.add(itmMfrName);
                             }
                         }
                     }
-                    if(createdItmMfrNameList == null || createdItmMfrNameList.isEmpty()){
+                    if (createdItmMfrNameList == null || createdItmMfrNameList.isEmpty()) {
                         filterNewList = newItmMfrNameList;
                     }
                     log.info("Filtered NewPickList : " + filterNewList);
@@ -4176,7 +4184,7 @@ public class PreOutboundHeaderService extends BaseService {
                         for (PickupLineV2 newPickupLineV2 : newPickupLineList) {
                             String itmMfrName = newPickupLineV2.getItemCode() + newPickupLineV2.getManufacturerName();
                             boolean itmPresent = filterNewList.stream().anyMatch(a -> a.equalsIgnoreCase(itmMfrName));
-                            if(!itmPresent){
+                            if (!itmPresent) {
                                 PickListLine dbPickListLine = new PickListLine();
                                 BeanUtils.copyProperties(newPickupLineV2, dbPickListLine, CommonUtils.getNullPropertyNames(newPickupLineV2));
                                 dbPickListLine.setNewPreOutboundNo(newPickupLineV2.getPreOutboundNo());
@@ -4216,11 +4224,11 @@ public class PreOutboundHeaderService extends BaseService {
                     filterOldList = oldItmMfrNameList;
                 }
                 log.info("Filtered OldPickList : " + filterOldList);
-                if(filterOldList != null && !filterOldList.isEmpty()){
+                if (filterOldList != null && !filterOldList.isEmpty()) {
                     for (PickupLineV2 oldPickupLineV2 : oldPickupLineList) {
                         String itmMfrName = oldPickupLineV2.getItemCode() + oldPickupLineV2.getManufacturerName() + oldPickupLineV2.getLineNumber();
                         boolean itmPresent = filterOldList.stream().anyMatch(a -> a.equalsIgnoreCase(itmMfrName));
-                        if(!itmPresent){
+                        if (!itmPresent) {
                             PickListLine dbPickListLine = new PickListLine();
                             BeanUtils.copyProperties(oldPickupLineV2, dbPickListLine, CommonUtils.getNullPropertyNames(oldPickupLineV2));
                             dbPickListLine.setOldPreOutboundNo(oldPickupLineV2.getPreOutboundNo());
@@ -4247,164 +4255,129 @@ public class PreOutboundHeaderService extends BaseService {
             //If PickupLine is Empty fill the line details from outboundLine and bin from OrderManagementLine
 //            if(oldPickupLineList == null || oldPickupLineList.isEmpty()) {
 
-                List<OrderManagementLineV2> newOrderManagementLineList = orderManagementLineService
-                        .getOrderManagementLineForPickListCancellationV2(companyCodeId, plantId, languageId, warehouseId, newPickListNumber);
-                List<OrderManagementLineV2> oldOrderManagementLineFilteredList = null;
-                List<OrderManagementLineV2> newOrderManagementLineFilteredList = null;
+            List<OrderManagementLineV2> newOrderManagementLineList = orderManagementLineService
+                    .getOrderManagementLineForPickListCancellationV2(companyCodeId, plantId, languageId, warehouseId, newPickListNumber);
+            List<OrderManagementLineV2> oldOrderManagementLineFilteredList = null;
+            List<OrderManagementLineV2> newOrderManagementLineFilteredList = null;
 
-                if (outboundLineV2List != null && !outboundLineV2List.isEmpty()) {
-                    if (newOutboundLineList != null && !newOutboundLineList.isEmpty()) {
-                        for (OutboundLineV2 outboundLineV2 : outboundLineV2List) {
-                            String oldItmMfrName = outboundLineV2.getItemCode() + outboundLineV2.getManufacturerName();
-                            log.info("oldItmMfrName: " + oldItmMfrName);
-                            boolean oldItmPresent = oldItmMfrNameList.stream().anyMatch(a -> a.equalsIgnoreCase(oldItmMfrName));
-                            if(!oldItmPresent){
-                                oldItmMfrNameList2.add(outboundLineV2.getItemCode() + outboundLineV2.getManufacturerName());
+            if (outboundLineV2List != null && !outboundLineV2List.isEmpty()) {
+                if (newOutboundLineList != null && !newOutboundLineList.isEmpty()) {
+                    for (OutboundLineV2 outboundLineV2 : outboundLineV2List) {
+                        String oldItmMfrName = outboundLineV2.getItemCode() + outboundLineV2.getManufacturerName();
+                        log.info("oldItmMfrName: " + oldItmMfrName);
+                        boolean oldItmPresent = oldItmMfrNameList.stream().anyMatch(a -> a.equalsIgnoreCase(oldItmMfrName));
+                        if (!oldItmPresent) {
+                            oldItmMfrNameList2.add(outboundLineV2.getItemCode() + outboundLineV2.getManufacturerName());
                             for (OutboundLineV2 newOutboundLineV2 : newOutboundLineList) {
                                 String newItmMfrName = newOutboundLineV2.getItemCode() + newOutboundLineV2.getManufacturerName();
                                 log.info("ItmMfrName: " + newItmMfrName);
                                 boolean newItmPresent = newItmMfrNameList.stream().anyMatch(a -> a.equalsIgnoreCase(newItmMfrName));
-                                if(!newItmPresent){
-                                if (outboundLineV2.getItemCode().equalsIgnoreCase(newOutboundLineV2.getItemCode()) &&
-                                        outboundLineV2.getManufacturerName().equalsIgnoreCase(newOutboundLineV2.getManufacturerName())) {
+                                if (!newItmPresent) {
+                                    if (outboundLineV2.getItemCode().equalsIgnoreCase(newOutboundLineV2.getItemCode()) &&
+                                            outboundLineV2.getManufacturerName().equalsIgnoreCase(newOutboundLineV2.getManufacturerName())) {
 
-                                    //Filter ItemCode, MFR Name and LineNumber - OldPickList
-                                    oldOrderManagementLineFilteredList = orderManagementLineList.stream().filter(a -> a.getItemCode().equalsIgnoreCase(outboundLineV2.getItemCode()) &&
-                                            a.getManufacturerName().equalsIgnoreCase(outboundLineV2.getManufacturerName()) &&
-                                            a.getLineNumber().equals(outboundLineV2.getLineNumber())).collect(Collectors.toList());
-                                    //Filter ItemCode, MFR Name and LineNumber - NewPickList
-                                    newOrderManagementLineFilteredList = newOrderManagementLineList.stream().filter(a -> a.getItemCode().equalsIgnoreCase(newOutboundLineV2.getItemCode()) &&
-                                            a.getManufacturerName().equalsIgnoreCase(newOutboundLineV2.getManufacturerName()) &&
-                                            a.getLineNumber().equals(newOutboundLineV2.getLineNumber())).collect(Collectors.toList());
+                                        //Filter ItemCode, MFR Name and LineNumber - OldPickList
+                                        oldOrderManagementLineFilteredList = orderManagementLineList.stream().filter(a -> a.getItemCode().equalsIgnoreCase(outboundLineV2.getItemCode()) &&
+                                                a.getManufacturerName().equalsIgnoreCase(outboundLineV2.getManufacturerName()) &&
+                                                a.getLineNumber().equals(outboundLineV2.getLineNumber())).collect(Collectors.toList());
+                                        //Filter ItemCode, MFR Name and LineNumber - NewPickList
+                                        newOrderManagementLineFilteredList = newOrderManagementLineList.stream().filter(a -> a.getItemCode().equalsIgnoreCase(newOutboundLineV2.getItemCode()) &&
+                                                a.getManufacturerName().equalsIgnoreCase(newOutboundLineV2.getManufacturerName()) &&
+                                                a.getLineNumber().equals(newOutboundLineV2.getLineNumber())).collect(Collectors.toList());
 
-                                    PickListLine dbPickListLine = new PickListLine();
-                                    BeanUtils.copyProperties(outboundLineV2, dbPickListLine, CommonUtils.getNullPropertyNames(outboundLineV2));
+                                        PickListLine dbPickListLine = new PickListLine();
+                                        BeanUtils.copyProperties(outboundLineV2, dbPickListLine, CommonUtils.getNullPropertyNames(outboundLineV2));
 
-                                    dbPickListLine.setOldPreOutboundNo(outboundLineV2.getPreOutboundNo());
-                                    dbPickListLine.setOldRefDocNumber(outboundLineV2.getRefDocNumber());
-                                    dbPickListLine.setOldLineNo(outboundLineV2.getLineNumber());
-                                    dbPickListLine.setOldPickConfirmQty(outboundLineV2.getDeliveryQty());
-                                    if (oldOrderManagementLineFilteredList != null && !oldOrderManagementLineFilteredList.isEmpty()) {
-                                        dbPickListLine.setOldPickedStorageBin(oldOrderManagementLineFilteredList.get(0).getProposedStorageBin());
+                                        dbPickListLine.setOldPreOutboundNo(outboundLineV2.getPreOutboundNo());
+                                        dbPickListLine.setOldRefDocNumber(outboundLineV2.getRefDocNumber());
+                                        dbPickListLine.setOldLineNo(outboundLineV2.getLineNumber());
+                                        dbPickListLine.setOldPickConfirmQty(outboundLineV2.getDeliveryQty());
+                                        if (oldOrderManagementLineFilteredList != null && !oldOrderManagementLineFilteredList.isEmpty()) {
+                                            dbPickListLine.setOldPickedStorageBin(oldOrderManagementLineFilteredList.get(0).getProposedStorageBin());
+                                        }
+                                        dbPickListLine.setOldOrderQty(outboundLineV2.getOrderQty());
+                                        dbPickListLine.setOldStatusId(outboundLineV2.getStatusId());
+                                        dbPickListLine.setOldStatusDescription(outboundLineV2.getStatusDescription());
+
+                                        dbPickListLine.setNewPreOutboundNo(newOutboundLineV2.getPreOutboundNo());
+                                        dbPickListLine.setNewRefDocNumber(newOutboundLineV2.getRefDocNumber());
+                                        dbPickListLine.setNewLineNo(newOutboundLineV2.getLineNumber());
+                                        dbPickListLine.setNewPickConfirmQty(newOutboundLineV2.getDeliveryQty());
+                                        if (newOrderManagementLineFilteredList != null && !newOrderManagementLineFilteredList.isEmpty()) {
+                                            dbPickListLine.setNewPickedStorageBin(newOrderManagementLineFilteredList.get(0).getProposedStorageBin());
+                                        }
+                                        dbPickListLine.setNewOrderQty(newOutboundLineV2.getOrderQty());
+                                        dbPickListLine.setNewStatusId(newOutboundLineV2.getStatusId());
+                                        dbPickListLine.setNewStatusDescription(newOutboundLineV2.getStatusDescription());
+
+                                        dbPickListLine.setDeletionIndicator(0L);
+                                        dbPickListLine.setCreatedBy(loginUserID);
+                                        dbPickListLine.setUpdatedBy(loginUserID);
+                                        dbPickListLine.setCreatedOn(new Date());
+                                        dbPickListLine.setUpdatedOn(new Date());
+                                        dbPickListLine.setPickListCancelHeaderId(pickListHeader.getPickListCancelHeaderId());
+                                        dbPickListLine.setPickListCancelLineId(System.currentTimeMillis());
+
+                                        createPickListLineList.add(dbPickListLine);
+                                        createdItmMfrNameList2.add(newOutboundLineV2.getItemCode() + newOutboundLineV2.getManufacturerName());
                                     }
-                                    dbPickListLine.setOldOrderQty(outboundLineV2.getOrderQty());
-                                    dbPickListLine.setOldStatusId(outboundLineV2.getStatusId());
-                                    dbPickListLine.setOldStatusDescription(outboundLineV2.getStatusDescription());
-
-                                    dbPickListLine.setNewPreOutboundNo(newOutboundLineV2.getPreOutboundNo());
-                                    dbPickListLine.setNewRefDocNumber(newOutboundLineV2.getRefDocNumber());
-                                    dbPickListLine.setNewLineNo(newOutboundLineV2.getLineNumber());
-                                    dbPickListLine.setNewPickConfirmQty(newOutboundLineV2.getDeliveryQty());
-                                    if (newOrderManagementLineFilteredList != null && !newOrderManagementLineFilteredList.isEmpty()) {
-                                        dbPickListLine.setNewPickedStorageBin(newOrderManagementLineFilteredList.get(0).getProposedStorageBin());
-                                    }
-                                    dbPickListLine.setNewOrderQty(newOutboundLineV2.getOrderQty());
-                                    dbPickListLine.setNewStatusId(newOutboundLineV2.getStatusId());
-                                    dbPickListLine.setNewStatusDescription(newOutboundLineV2.getStatusDescription());
-
-                                    dbPickListLine.setDeletionIndicator(0L);
-                                    dbPickListLine.setCreatedBy(loginUserID);
-                                    dbPickListLine.setUpdatedBy(loginUserID);
-                                    dbPickListLine.setCreatedOn(new Date());
-                                    dbPickListLine.setUpdatedOn(new Date());
-                                    dbPickListLine.setPickListCancelHeaderId(pickListHeader.getPickListCancelHeaderId());
-                                    dbPickListLine.setPickListCancelLineId(System.currentTimeMillis());
-
-                                    createPickListLineList.add(dbPickListLine);
-                                    createdItmMfrNameList2.add(newOutboundLineV2.getItemCode() + newOutboundLineV2.getManufacturerName());
-                                }
-                            }
-                            }
-                        }
-                        }
-                        for (OutboundLineV2 newOutboundLineV2 : newOutboundLineList) {
-                            String newItmMfrName = newOutboundLineV2.getItemCode() + newOutboundLineV2.getManufacturerName();
-                            log.info("ItmMfrName: " + newItmMfrName);
-                            boolean newItmPresent = newItmMfrNameList.stream().anyMatch(a -> a.equalsIgnoreCase(newItmMfrName));
-                            if(!newItmPresent) {
-                                newItmMfrNameList2.add(newOutboundLineV2.getItemCode() + newOutboundLineV2.getManufacturerName());
-                            }
-                        }
-                        log.info("OldPickList2 : " + oldItmMfrNameList2);
-                        log.info("NewPickList2 : " + newItmMfrNameList2);
-                        log.info("CreatedPickList2 : " + createdItmMfrNameList2);
-                        if(createdItmMfrNameList2 != null && !createdItmMfrNameList2.isEmpty()){
-                            for(String itmMfrName : createdItmMfrNameList2){
-                                boolean oldItmPresent2 = oldItmMfrNameList2.stream().anyMatch(a->a.equalsIgnoreCase(itmMfrName));
-                                boolean newItmPresent2 = newItmMfrNameList2.stream().anyMatch(a->a.equalsIgnoreCase(itmMfrName));
-                            if (!oldItmPresent2) {
-                                    filterOldList2.add(itmMfrName);
-                                }
-                            if (!newItmPresent2) {
-                                    filterNewList2.add(itmMfrName);
-                                }
-                            }
-                        }
-                        if(createdItmMfrNameList2 == null || createdItmMfrNameList2.isEmpty()){
-                            filterOldList2 = oldItmMfrNameList2;
-                            filterNewList2 = newItmMfrNameList2;
-                        }
-//                        }
-                        log.info("Filtered OldPickList2 : " + filterOldList2);
-                        log.info("Filtered NewPickList2 : " + filterNewList2);
-                        if (filterNewList2 != null && !filterNewList2.isEmpty()) {
-                            for (OutboundLineV2 newOutboundLineV2 : newOutboundLineList) {
-                                String itmMfrName = newOutboundLineV2.getItemCode() + newOutboundLineV2.getManufacturerName();
-                                boolean itmPresent = filterNewList2.stream().anyMatch(a -> a.equalsIgnoreCase(itmMfrName));
-                                if (!itmPresent) {
-
-                                    //Filter ItemCode, MFR Name and LineNumber - NewPickList
-                                    newOrderManagementLineFilteredList = newOrderManagementLineList.stream().filter(a->a.getItemCode().equalsIgnoreCase(newOutboundLineV2.getItemCode()) &&
-                                            a.getManufacturerName().equalsIgnoreCase(newOutboundLineV2.getManufacturerName()) &&
-                                            a.getLineNumber().equals(newOutboundLineV2.getLineNumber())).collect(Collectors.toList());
-
-                                    PickListLine dbPickListLine = new PickListLine();
-                                    BeanUtils.copyProperties(newOutboundLineV2, dbPickListLine, CommonUtils.getNullPropertyNames(newOutboundLineV2));
-                                    dbPickListLine.setNewPreOutboundNo(newOutboundLineV2.getPreOutboundNo());
-                                    dbPickListLine.setNewRefDocNumber(newOutboundLineV2.getRefDocNumber());
-                                    dbPickListLine.setNewLineNo(newOutboundLineV2.getLineNumber());
-                                    dbPickListLine.setNewPickConfirmQty(newOutboundLineV2.getDeliveryQty());
-                                    if(newOrderManagementLineFilteredList != null && !newOrderManagementLineFilteredList.isEmpty()) {
-                                        dbPickListLine.setNewPickedStorageBin(newOrderManagementLineFilteredList.get(0).getProposedStorageBin());
-                                    }
-                                    dbPickListLine.setNewOrderQty(newOutboundLineV2.getOrderQty());
-                                    dbPickListLine.setNewStatusId(newOutboundLineV2.getStatusId());
-                                    dbPickListLine.setNewStatusDescription(newOutboundLineV2.getStatusDescription());
-
-                                    dbPickListLine.setDeletionIndicator(0L);
-                                    dbPickListLine.setCreatedBy(loginUserID);
-                                    dbPickListLine.setUpdatedBy(loginUserID);
-                                    dbPickListLine.setCreatedOn(new Date());
-                                    dbPickListLine.setUpdatedOn(new Date());
-                                    dbPickListLine.setPickListCancelHeaderId(pickListHeader.getPickListCancelHeaderId());
-                                    dbPickListLine.setPickListCancelLineId(System.currentTimeMillis());
-                                    createPickListLineList.add(dbPickListLine);
                                 }
                             }
                         }
                     }
-                    if (oldItmMfrNameList2 != null && !oldItmMfrNameList2.isEmpty()) {
-                        for (OutboundLineV2 outboundLineV2 : outboundLineV2List) {
-                            String itmMfrName = outboundLineV2.getItemCode() + outboundLineV2.getManufacturerName();
-                            boolean itmPresent = filterOldList2.stream().anyMatch(a -> a.equalsIgnoreCase(itmMfrName));
+                    for (OutboundLineV2 newOutboundLineV2 : newOutboundLineList) {
+                        String newItmMfrName = newOutboundLineV2.getItemCode() + newOutboundLineV2.getManufacturerName();
+                        log.info("ItmMfrName: " + newItmMfrName);
+                        boolean newItmPresent = newItmMfrNameList.stream().anyMatch(a -> a.equalsIgnoreCase(newItmMfrName));
+                        if (!newItmPresent) {
+                            newItmMfrNameList2.add(newOutboundLineV2.getItemCode() + newOutboundLineV2.getManufacturerName());
+                        }
+                    }
+                    log.info("OldPickList2 : " + oldItmMfrNameList2);
+                    log.info("NewPickList2 : " + newItmMfrNameList2);
+                    log.info("CreatedPickList2 : " + createdItmMfrNameList2);
+                    if (createdItmMfrNameList2 != null && !createdItmMfrNameList2.isEmpty()) {
+                        for (String itmMfrName : createdItmMfrNameList2) {
+                            boolean oldItmPresent2 = oldItmMfrNameList2.stream().anyMatch(a -> a.equalsIgnoreCase(itmMfrName));
+                            boolean newItmPresent2 = newItmMfrNameList2.stream().anyMatch(a -> a.equalsIgnoreCase(itmMfrName));
+                            if (!oldItmPresent2) {
+                                filterOldList2.add(itmMfrName);
+                            }
+                            if (!newItmPresent2) {
+                                filterNewList2.add(itmMfrName);
+                            }
+                        }
+                    }
+                    if (createdItmMfrNameList2 == null || createdItmMfrNameList2.isEmpty()) {
+                        filterOldList2 = oldItmMfrNameList2;
+                        filterNewList2 = newItmMfrNameList2;
+                    }
+//                        }
+                    log.info("Filtered OldPickList2 : " + filterOldList2);
+                    log.info("Filtered NewPickList2 : " + filterNewList2);
+                    if (filterNewList2 != null && !filterNewList2.isEmpty()) {
+                        for (OutboundLineV2 newOutboundLineV2 : newOutboundLineList) {
+                            String itmMfrName = newOutboundLineV2.getItemCode() + newOutboundLineV2.getManufacturerName();
+                            boolean itmPresent = filterNewList2.stream().anyMatch(a -> a.equalsIgnoreCase(itmMfrName));
                             if (!itmPresent) {
-                                //Filter ItemCode, MFR Name and LineNumber - OldPickList
-                                oldOrderManagementLineFilteredList = orderManagementLineList.stream().filter(a->a.getItemCode().equalsIgnoreCase(outboundLineV2.getItemCode()) &&
-                                        a.getManufacturerName().equalsIgnoreCase(outboundLineV2.getManufacturerName()) &&
-                                        a.getLineNumber().equals(outboundLineV2.getLineNumber())).collect(Collectors.toList());
+
+                                //Filter ItemCode, MFR Name and LineNumber - NewPickList
+                                newOrderManagementLineFilteredList = newOrderManagementLineList.stream().filter(a -> a.getItemCode().equalsIgnoreCase(newOutboundLineV2.getItemCode()) &&
+                                        a.getManufacturerName().equalsIgnoreCase(newOutboundLineV2.getManufacturerName()) &&
+                                        a.getLineNumber().equals(newOutboundLineV2.getLineNumber())).collect(Collectors.toList());
 
                                 PickListLine dbPickListLine = new PickListLine();
-                                BeanUtils.copyProperties(outboundLineV2, dbPickListLine, CommonUtils.getNullPropertyNames(outboundLineV2));
-                                dbPickListLine.setOldPreOutboundNo(outboundLineV2.getPreOutboundNo());
-                                dbPickListLine.setOldRefDocNumber(outboundLineV2.getRefDocNumber());
-                                dbPickListLine.setOldLineNo(outboundLineV2.getLineNumber());
-                                dbPickListLine.setOldPickConfirmQty(outboundLineV2.getDeliveryQty());
-                                if(oldOrderManagementLineFilteredList != null && !oldOrderManagementLineFilteredList.isEmpty()) {
-                                    dbPickListLine.setOldPickedStorageBin(oldOrderManagementLineFilteredList.get(0).getProposedStorageBin());
+                                BeanUtils.copyProperties(newOutboundLineV2, dbPickListLine, CommonUtils.getNullPropertyNames(newOutboundLineV2));
+                                dbPickListLine.setNewPreOutboundNo(newOutboundLineV2.getPreOutboundNo());
+                                dbPickListLine.setNewRefDocNumber(newOutboundLineV2.getRefDocNumber());
+                                dbPickListLine.setNewLineNo(newOutboundLineV2.getLineNumber());
+                                dbPickListLine.setNewPickConfirmQty(newOutboundLineV2.getDeliveryQty());
+                                if (newOrderManagementLineFilteredList != null && !newOrderManagementLineFilteredList.isEmpty()) {
+                                    dbPickListLine.setNewPickedStorageBin(newOrderManagementLineFilteredList.get(0).getProposedStorageBin());
                                 }
-                                dbPickListLine.setOldOrderQty(outboundLineV2.getOrderQty());
-                                dbPickListLine.setOldStatusId(outboundLineV2.getStatusId());
-                                dbPickListLine.setOldStatusDescription(outboundLineV2.getStatusDescription());
+                                dbPickListLine.setNewOrderQty(newOutboundLineV2.getOrderQty());
+                                dbPickListLine.setNewStatusId(newOutboundLineV2.getStatusId());
+                                dbPickListLine.setNewStatusDescription(newOutboundLineV2.getStatusDescription());
 
                                 dbPickListLine.setDeletionIndicator(0L);
                                 dbPickListLine.setCreatedBy(loginUserID);
@@ -4418,6 +4391,41 @@ public class PreOutboundHeaderService extends BaseService {
                         }
                     }
                 }
+                if (oldItmMfrNameList2 != null && !oldItmMfrNameList2.isEmpty()) {
+                    for (OutboundLineV2 outboundLineV2 : outboundLineV2List) {
+                        String itmMfrName = outboundLineV2.getItemCode() + outboundLineV2.getManufacturerName();
+                        boolean itmPresent = filterOldList2.stream().anyMatch(a -> a.equalsIgnoreCase(itmMfrName));
+                        if (!itmPresent) {
+                            //Filter ItemCode, MFR Name and LineNumber - OldPickList
+                            oldOrderManagementLineFilteredList = orderManagementLineList.stream().filter(a -> a.getItemCode().equalsIgnoreCase(outboundLineV2.getItemCode()) &&
+                                    a.getManufacturerName().equalsIgnoreCase(outboundLineV2.getManufacturerName()) &&
+                                    a.getLineNumber().equals(outboundLineV2.getLineNumber())).collect(Collectors.toList());
+
+                            PickListLine dbPickListLine = new PickListLine();
+                            BeanUtils.copyProperties(outboundLineV2, dbPickListLine, CommonUtils.getNullPropertyNames(outboundLineV2));
+                            dbPickListLine.setOldPreOutboundNo(outboundLineV2.getPreOutboundNo());
+                            dbPickListLine.setOldRefDocNumber(outboundLineV2.getRefDocNumber());
+                            dbPickListLine.setOldLineNo(outboundLineV2.getLineNumber());
+                            dbPickListLine.setOldPickConfirmQty(outboundLineV2.getDeliveryQty());
+                            if (oldOrderManagementLineFilteredList != null && !oldOrderManagementLineFilteredList.isEmpty()) {
+                                dbPickListLine.setOldPickedStorageBin(oldOrderManagementLineFilteredList.get(0).getProposedStorageBin());
+                            }
+                            dbPickListLine.setOldOrderQty(outboundLineV2.getOrderQty());
+                            dbPickListLine.setOldStatusId(outboundLineV2.getStatusId());
+                            dbPickListLine.setOldStatusDescription(outboundLineV2.getStatusDescription());
+
+                            dbPickListLine.setDeletionIndicator(0L);
+                            dbPickListLine.setCreatedBy(loginUserID);
+                            dbPickListLine.setUpdatedBy(loginUserID);
+                            dbPickListLine.setCreatedOn(new Date());
+                            dbPickListLine.setUpdatedOn(new Date());
+                            dbPickListLine.setPickListCancelHeaderId(pickListHeader.getPickListCancelHeaderId());
+                            dbPickListLine.setPickListCancelLineId(System.currentTimeMillis());
+                            createPickListLineList.add(dbPickListLine);
+                        }
+                    }
+                }
+            }
 //            }
             log.info("PickList Line: " + createPickListLineList);
             pickListHeader.setLine(createPickListLineList);
@@ -4425,6 +4433,7 @@ public class PreOutboundHeaderService extends BaseService {
             log.info("Created PicklistHeader : " + createdPickListHeader);
         }
     }
+
     //Order Cancellation
     public PreOutboundHeaderV2 orderCancellation(OutboundOrderCancelInput outboundOrderCancelInput, String loginUserID) throws Exception {
         PreOutboundHeaderV2 preOutboundHeaderV2 = orderCancellation(
@@ -4439,6 +4448,7 @@ public class PreOutboundHeaderService extends BaseService {
         );
         return preOutboundHeaderV2;
     }
+
     //Order Cancellation
     public PreOutboundHeaderV2 orderCancellation(String companyCodeId, String plantId, String languageId, String warehouseId,
                                                  String oldPickListNumber, String preOutboundNo, String loginUserID, String remarks) throws Exception {
@@ -4489,9 +4499,9 @@ public class PreOutboundHeaderService extends BaseService {
         log.info("PickupLineV2 Deleted SuccessFully" + pickupLineV2);
         List<String> pickuplineItemCodeMfrNameList = new ArrayList<>();
         List<String> pickuplineLineNoItemCodeMfrNameList = new ArrayList<>();
-        if(pickupLineV2 != null && !pickupLineV2.isEmpty()){
-            for(PickupLineV2 pickupLine : pickupLineV2) {
-                pickuplineItemCodeMfrNameList.add(pickupLine.getItemCode()+pickupLine.getManufacturerName());
+        if (pickupLineV2 != null && !pickupLineV2.isEmpty()) {
+            for (PickupLineV2 pickupLine : pickupLineV2) {
+                pickuplineItemCodeMfrNameList.add(pickupLine.getItemCode() + pickupLine.getManufacturerName());
                 InventoryV2 inventory = inventoryService.getInventoryV2(pickupLine.getCompanyCodeId(), pickupLine.getPlantId(), pickupLine.getLanguageId(),
                         pickupLine.getWarehouseId(), pickupLine.getPickedPackCode(), pickupLine.getItemCode(), pickupLine.getPickedStorageBin(), pickupLine.getManufacturerName());
 
@@ -4503,15 +4513,15 @@ public class PreOutboundHeaderService extends BaseService {
                         n.getLineNumber().equals(pickupLine.getLineNumber())).collect(Collectors.toList());
                 Double PICK_CNF_QTY = 0D;
                 Double ORD_QTY = 0D;
-                if(filteredList != null && !filteredList.isEmpty()){
-                    PICK_CNF_QTY = filteredList.stream().mapToDouble(a->a.getPickConfirmQty()).sum();
+                if (filteredList != null && !filteredList.isEmpty()) {
+                    PICK_CNF_QTY = filteredList.stream().mapToDouble(a -> a.getPickConfirmQty()).sum();
                 }
-                if(filteredPreOutboundLineList != null && !filteredPreOutboundLineList.isEmpty()){
-                    ORD_QTY = filteredPreOutboundLineList.stream().mapToDouble(n->n.getOrderQty()).sum();
+                if (filteredPreOutboundLineList != null && !filteredPreOutboundLineList.isEmpty()) {
+                    ORD_QTY = filteredPreOutboundLineList.stream().mapToDouble(n -> n.getOrderQty()).sum();
                 }
                 boolean equalQty = PICK_CNF_QTY.equals(ORD_QTY);
                 log.info("PICK_CNF_QTY, ORD_TY, EqualQty Condition: " + PICK_CNF_QTY + ", " + ORD_QTY + ", " + equalQty);
-                if(equalQty) {
+                if (equalQty) {
                     if (inventory != null) {
                         Double INV_QTY = (inventory.getInventoryQuantity() != null ? inventory.getInventoryQuantity() : 0) + (pickupLine.getPickConfirmQty() != null ? pickupLine.getPickConfirmQty() : 0);
                         if (INV_QTY < 0) {
@@ -4534,10 +4544,10 @@ public class PreOutboundHeaderService extends BaseService {
                         log.info("InventoryV2 created : " + updateInventoryV2);
                     }
                 }
-                if(!equalQty) {
-                    String itmMfrNameLineNo = pickupLine.getItemCode()+pickupLine.getManufacturerName()+pickupLine.getLineNumber();
-                    List<String> filterList = pickuplineLineNoItemCodeMfrNameList.stream().filter(a->a.equalsIgnoreCase(itmMfrNameLineNo)).collect(Collectors.toList());
-                    if(filterList.size() == 0) {
+                if (!equalQty) {
+                    String itmMfrNameLineNo = pickupLine.getItemCode() + pickupLine.getManufacturerName() + pickupLine.getLineNumber();
+                    List<String> filterList = pickuplineLineNoItemCodeMfrNameList.stream().filter(a -> a.equalsIgnoreCase(itmMfrNameLineNo)).collect(Collectors.toList());
+                    if (filterList.size() == 0) {
                         if (inventory != null) {
                             Double INV_QTY = (inventory.getInventoryQuantity() != null ? inventory.getInventoryQuantity() : 0) + ORD_QTY;
                             if (INV_QTY < 0) {
@@ -4581,7 +4591,7 @@ public class PreOutboundHeaderService extends BaseService {
                     log.info("ItmMfrName: " + itmMfrName);
                     List<String> itmPresent = pickuplineItemCodeMfrNameList.stream().filter(a -> a.equalsIgnoreCase(itmMfrName)).collect(Collectors.toList());
                     log.info("itmPresent: " + itmPresent);
-                    if(itmPresent.size() == 0){
+                    if (itmPresent.size() == 0) {
                         InventoryV2 inventory = inventoryService.getInventoryV2(dbOrderManagementLine.getCompanyCodeId(), dbOrderManagementLine.getPlantId(), dbOrderManagementLine.getLanguageId(),
                                 dbOrderManagementLine.getWarehouseId(), dbOrderManagementLine.getProposedPackBarCode(), dbOrderManagementLine.getItemCode(),
                                 dbOrderManagementLine.getProposedStorageBin(), dbOrderManagementLine.getManufacturerName());

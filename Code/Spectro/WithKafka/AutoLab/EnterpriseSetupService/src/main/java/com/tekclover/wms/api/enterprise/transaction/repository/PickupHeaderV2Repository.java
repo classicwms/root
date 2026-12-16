@@ -153,33 +153,33 @@ public interface PickupHeaderV2Repository extends JpaRepository<PickupHeaderV2, 
                                          @Param("warehouseId") String warehouseId);
 
 
-    @Query(value = "select ass_picker_id assignPicker \n" +
-                    "from tblpickupheader \n" +
-                    "where \n" +
-                    "ass_picker_id in \n" +
-                    "(select ass_picker_id from \n" +
-                    "(select count(pre_ob_no) cnt,ass_picker_id \n" +
-                    "from tblpickupheader \n" +
-                    "where \n" +
-                    "c_id=:companyCodeId and plant_id=:plantId and lang_Id=:languageId and wh_id=:warehouseId and \n" +
-                    "pick_ctd_on between :startDate and :endDate \n" +
-                    "and level_id = :levelId and status_id = :statusId \n" +
-                    "and ass_picker_id in (:assignedPickerId) \n" +
-                    "group by ass_picker_id \n" +
-                    "having count(pre_ob_no) in \n" +
-                    "(select top 1 pickerCount from \n" +
-                    "(select count(cnt) numb,cnt pickerCount from \n" +
-                    "(select count(pre_ob_no) cnt,ass_picker_id \n" +
-                    "from tblpickupheader \n" +
-                    "where \n" +
-                    "c_id=:companyCodeId and plant_id=:plantId and lang_Id=:languageId and wh_id=:warehouseId and \n" +
-                    "pick_ctd_on between :startDate and :endDate \n" +
-                    "and level_id = :levelId and status_id = :statusId \n" +
-                    "and ass_picker_id in (:assignedPickerId) \n" +
-                    "group by ass_picker_id) x group by cnt) x1)) x2) \n" +
-                    "and \n" +
-                    "pick_ctd_on between :startDate and :endDate \n" +
-                    "order by pick_ctd_on ", nativeQuery = true)
+        @Query(value = "select ass_picker_id assignPicker \n" +
+                        "from tblpickupheader \n" +
+                        "where \n" +
+                        "ass_picker_id in \n" +
+                        "(select ass_picker_id from \n" +
+                        "(select count(pre_ob_no) cnt,ass_picker_id \n" +
+                        "from tblpickupheader \n" +
+                        "where \n" +
+                        "c_id=:companyCodeId and plant_id=:plantId and lang_Id=:languageId and wh_id=:warehouseId and \n" +
+                        "pick_ctd_on between :startDate and :endDate \n" +
+                        "and level_id = :levelId and status_id = :statusId \n" +
+                        "and ass_picker_id in (:assignedPickerId) \n" +
+                        "group by ass_picker_id \n" +
+                        "having count(pre_ob_no) in \n" +
+                        "(select top 1 pickerCount from \n" +
+                        "(select count(cnt) numb,cnt pickerCount from \n" +
+                        "(select count(pre_ob_no) cnt,ass_picker_id \n" +
+                        "from tblpickupheader \n" +
+                        "where \n" +
+                        "c_id=:companyCodeId and plant_id=:plantId and lang_Id=:languageId and wh_id=:warehouseId and \n" +
+                        "pick_ctd_on between :startDate and :endDate \n" +
+                        "and level_id = :levelId and status_id = :statusId \n" +
+                        "and ass_picker_id in (:assignedPickerId) \n" +
+                        "group by ass_picker_id) x group by cnt) x1)) x2) \n" +
+                        "and \n" +
+                        "pick_ctd_on between :startDate and :endDate \n" +
+                        "order by pick_ctd_on ", nativeQuery = true)
     public List<String> getPickUpheaderAssignPickerList(@Param("companyCodeId") String companyCodeId,
                                                        @Param("plantId") String plantId,
                                                        @Param("languageId") String languageId,
@@ -189,6 +189,33 @@ public interface PickupHeaderV2Repository extends JpaRepository<PickupHeaderV2, 
                                                        @Param("statusId") Long statusId,
                                                        @Param("startDate") Date startDate,
                                                        @Param("endDate") Date endDate);
+
+    @Query(value =
+            "SELECT TOP 1 p.value AS assignPicker, " +
+                    "       COUNT(t.pre_ob_no) AS cnt " +
+                    "FROM STRING_SPLIT(:assignedPickerIds, ',') p " +
+                    "LEFT JOIN tblpickupheader t " +
+                    "    ON p.value = t.ass_picker_id " +
+                    "    AND t.c_id = :companyCodeId " +
+                    "    AND t.plant_id = :plantId " +
+                    "    AND t.lang_Id = :languageId " +
+                    "    AND t.wh_id = :warehouseId " +
+                    "    AND t.pick_ctd_on BETWEEN :startDate AND :endDate " +
+                    "    AND t.level_id = :levelId " +
+                    "    AND t.status_id = :statusId " +
+                    "GROUP BY p.value " +
+                    "ORDER BY COUNT(t.pre_ob_no) ASC",
+            nativeQuery = true)
+    IKeyValuePair findByAssignPickerId(
+            @Param("companyCodeId") String companyCodeId,
+            @Param("plantId") String plantId,
+            @Param("languageId") String languageId,
+            @Param("warehouseId") String warehouseId,
+            @Param("assignedPickerIds") String assignedPickerIds,
+            @Param("levelId") Long levelId,
+            @Param("statusId") Long statusId,
+            @Param("startDate") Date startDate,
+            @Param("endDate") Date endDate);
 
     @Query(value = "select ass_picker_id assignPicker \n" +
                     "from tblpickupheader \n" +
