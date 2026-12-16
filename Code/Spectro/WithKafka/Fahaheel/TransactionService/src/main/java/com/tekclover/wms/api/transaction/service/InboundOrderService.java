@@ -493,6 +493,7 @@ public class InboundOrderService extends BaseService {
             InboundLineV2 inboundLine = new InboundLineV2();
             BeanUtils.copyProperties(createdPreInboundLine, inboundLine, CommonUtils.getNullPropertyNames(createdPreInboundLine));
 
+
             inboundLine.setOrderQty(createdPreInboundLine.getOrderQty());
 //            inboundLine.setAcceptedQty(createdPreInboundLine.getOrderQty());
             inboundLine.setOrderUom(createdPreInboundLine.getOrderUom());
