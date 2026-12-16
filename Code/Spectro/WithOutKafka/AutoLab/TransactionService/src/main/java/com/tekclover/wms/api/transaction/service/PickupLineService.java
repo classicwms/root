@@ -13,7 +13,6 @@ import java.util.stream.Stream;
 import javax.persistence.EntityNotFoundException;
 import javax.validation.Valid;
 
-import com.tekclover.wms.api.transaction.model.DescriptionDTO;
 import com.tekclover.wms.api.transaction.model.IDescriptionProjection;
 import com.tekclover.wms.api.transaction.model.dto.*;
 import com.tekclover.wms.api.transaction.model.kafka.PickupLineCreateEvent;
@@ -2354,7 +2353,7 @@ public class PickupLineService extends BaseService {
   /**
    * 
    */
-  //	@Scheduled(fixedDelay = 10000)
+  	@Scheduled(fixedDelay = 10000)
 	private void schedulePostPickupLineProcessV2() {
         log.info("Create QualityHeader/pickupline Inventory confirm Schedule Initiated : " + new Date());
         PickupLineV2 dbPickupLine = getPickUpLineV2();
@@ -2755,7 +2754,7 @@ public class PickupLineService extends BaseService {
      * @return
          */
     public PickupLineV2 getPickUpLineV2() {
-        PickupLineV2 dbPickUpLine = pickupLineV2Repository.findTopByIsPickupLineCreatedAndDeletionIndicatorOrderByPickupCreatedOn(9L, 0L);
+        PickupLineV2 dbPickUpLine = pickupLineV2Repository.findTopByIsPickupLineCreatedAndDeletionIndicatorOrderByPickupCreatedOnDesc(9L, 0L);
         log.info("PickupLine for Quality header create : " + dbPickUpLine);
         if(dbPickUpLine != null) {
             pickupLineV2Repository.updatePickupLineStatusV2(

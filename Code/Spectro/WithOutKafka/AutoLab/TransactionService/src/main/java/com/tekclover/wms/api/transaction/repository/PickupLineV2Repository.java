@@ -203,7 +203,7 @@ public interface PickupLineV2Repository extends JpaRepository<PickupLineV2, Long
     PickupLineV2 findTopByCompanyCodeIdAndPlantIdAndLanguageIdAndWarehouseIdAndItemCodeAndManufacturerNameAndDeletionIndicatorAndPickedStorageBinNotOrderByPickupConfirmedOnDesc(
             String companyCodeId, String plantId, String languageId, String warehouseId, String itemCode, String manufacturerName, Long deletionIndicator, String storageBin);
 
-    PickupLineV2 findTopByIsPickupLineCreatedAndDeletionIndicatorOrderByPickupCreatedOn(Long isPickupLineCreated, Long deletionIndicator);
+    PickupLineV2 findTopByIsPickupLineCreatedAndDeletionIndicatorOrderByPickupCreatedOnDesc(Long isPickupLineCreated, Long deletionIndicator);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("Update PickupLineV2 ob SET ob.isPickupLineCreated = :isPickupLineCreated \r\n "
