@@ -194,39 +194,40 @@ public class OrderFulfillmentService extends BaseService {
             orderManagementLine.setLineNumber(lineNo);
             lineNo++;
 
-            LocalDate today = LocalDate.now();
+//            LocalDate today = LocalDate.now();
+//
+//            LocalDateTime fromDate = today.atStartOfDay();
+//            LocalDateTime toDate = today.atTime(LocalTime.MAX);
+//
+//            Date startDate = Date.from(fromDate.atZone(ZoneId.systemDefault()).toInstant());
+//            Date endDate = Date.from(toDate.atZone(ZoneId.systemDefault()).toInstant());
+//
+//            log.info("From Date : {} ", startDate);
+//            log.info("To Date : {} ", endDate);
+//            List<Long> statusIds = Arrays.asList(42L, 43L, 48L);  //42,43,48
 
-            LocalDateTime fromDate = today.atStartOfDay();
-            LocalDateTime toDate = today.atTime(LocalTime.MAX);
-
-            Date startDate = Date.from(fromDate.atZone(ZoneId.systemDefault()).toInstant());
-            Date endDate = Date.from(toDate.atZone(ZoneId.systemDefault()).toInstant());
-
-            log.info("From Date : {} ", startDate);
-            log.info("To Date : {} ", endDate);
-            List<Long> statusIds = Arrays.asList(42L, 43L, 48L);  //42,43,48
-
-            if(DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
-                boolean existingOrderManagementLineInNgp = orderManagementLineV2Repository.existsByBarcodeIdAndStatusIdInAndDeletionIndicatorAndPickupCreatedOnBetween(
-                        orderManagementLine.getBarcodeId(), statusIds, 0L, startDate, endDate);
-
-                if (existingOrderManagementLineInNgp) {
-                    log.warn("OrderManagementLine with same barcodeId is existing ---> {}", orderManagementLine.getBarcodeId());
-                } else {
-                    orderManagementLineV2List.add(orderManagementLine);
-//                createdOrderManagementLine = orderManagementLineV2Repository.saveAndFlush(newOrderManagementLine);
-                    log.info("OrderManagementLine Saved Values is  ---> {} ", orderManagementLine);
-
-                    log.info("ORD_QTY {}, ALLOC_QTY {} ", ORD_QTY, 1D);
-                    ORD_QTY = ORD_QTY - 1D;
-                    log.info("ORD_QTY is  ------------------>  {} ", ORD_QTY);
-
-                    if (ORD_QTY == 0.0) {
-                        log.info("ORD_QTY fully allocated: " + ORD_QTY);
-                        break;
-                    }
-                }
-            } else {
+//            if(DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
+//                boolean existingOrderManagementLineInNgp = orderManagementLineV2Repository.existsByBarcodeIdAndStatusIdInAndDeletionIndicatorAndPickupCreatedOnBetween(
+//                        orderManagementLine.getBarcodeId(), statusIds, 0L, startDate, endDate);
+//
+//                if (existingOrderManagementLineInNgp) {
+//                    log.warn("OrderManagementLine with same barcodeId is existing ---> {}", orderManagementLine.getBarcodeId());
+//                } else {
+//                    orderManagementLineV2List.add(orderManagementLine);
+////                createdOrderManagementLine = orderManagementLineV2Repository.saveAndFlush(newOrderManagementLine);
+//                    log.info("OrderManagementLine Saved Values is  ---> {} ", orderManagementLine);
+//
+//                    log.info("ORD_QTY {}, ALLOC_QTY {} ", ORD_QTY, 1D);
+//                    ORD_QTY = ORD_QTY - 1D;
+//                    log.info("ORD_QTY is  ------------------>  {} ", ORD_QTY);
+//
+//                    if (ORD_QTY == 0.0) {
+//                        log.info("ORD_QTY fully allocated: " + ORD_QTY);
+//                        break;
+//                    }
+//                }
+//            } else {
+                List<Long> statusIds = Arrays.asList(42L, 43L, 48L);  //42,43,48
                 log.info("--before-create---new-createdOrderManagementLine------: " + orderManagementLine);
                 boolean existingOrderManagementLine = orderManagementLineV2Repository.existsByBarcodeIdAndStatusIdInAndDeletionIndicator(orderManagementLine.getBarcodeId(), statusIds, 0L);
                 if (existingOrderManagementLine) {
@@ -245,7 +246,7 @@ public class OrderFulfillmentService extends BaseService {
                     }
                 }
             }
-        }
+//        }
         if (ORD_QTY > 0.0) {
             log.info("OrderQty ----------Value is {} ", ORD_QTY);
 //            if (DataBaseContextHolder.getCurrentDb().equalsIgnoreCase("NGP1")) {
