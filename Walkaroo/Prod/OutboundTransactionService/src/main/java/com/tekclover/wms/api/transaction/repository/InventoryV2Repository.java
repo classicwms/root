@@ -2021,7 +2021,6 @@ public interface InventoryV2Repository extends PagingAndSortingRepository<Invent
     @Query(value = "select max(inv_id) inventoryId into #inv from tblinventory \n " +
             "WHERE \n " +
             "(COALESCE(:itemCode, null) IS NULL OR (ITM_CODE = :itemCode)) and \n" +
-            "(COALESCE(:binClassId, null) IS NULL OR (BIN_CL_ID = :binClassId)) and\n" +
             "(COALESCE(:companyCodeId, null) IS NULL OR (c_id = :companyCodeId)) and \n" +
             "(COALESCE(:languageId, null) IS NULL OR (lang_id = :languageId)) and \n" +
             "(COALESCE(:plantId, null) IS NULL OR (plant_id = :plantId)) and \n" +
@@ -2111,8 +2110,7 @@ public interface InventoryV2Repository extends PagingAndSortingRepository<Invent
                                                          @Param("plantId") String plantId,
                                                          @Param("warehouseId") String warehouseId,
                                                          @Param("barcodeId") String barcodeId,
-                                                         @Param("itemCode") String itemCode,
-                                                         @Param("binClassId") Long binClassId);
+                                                         @Param("itemCode") String itemCode);
 
 
     @Query(value = "select max(inv_id) inventoryId into #inv from tblinventory \n"

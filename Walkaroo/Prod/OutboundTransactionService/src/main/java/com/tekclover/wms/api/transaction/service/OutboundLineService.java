@@ -5787,12 +5787,12 @@ public class OutboundLineService extends BaseService {
                 log.info("----updateQualityLineStatus----->: ");
 
                 /**
-                 * Inventory updation logic
-                 * 11-06-2025
+                 * Inventory updation logic removed binclassId filter
+                 * 16-12-2026
                  * Aakash Vinayak
                  */
                 IInventoryImpl inventoryForReversal = inventoryV2Repository.findInventoryForReversal(COMPANY_CODE, getLanguageId(), dcReversalRequest.getPlantId(),
-                        dcReversalRequest.getWarehouseId(), dcReversalRequest.getBarCodeId(), dcReversalRequest.getItemCode(), 1L);
+                        dcReversalRequest.getWarehouseId(), dcReversalRequest.getBarCodeId(), dcReversalRequest.getItemCode());
 
                 log.info("inventoryForReversal ----> {}", inventoryForReversal);
 
