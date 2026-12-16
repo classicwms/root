@@ -1820,7 +1820,7 @@ public class InboundHeaderService extends BaseService {
 	/**
 	 * 
 	 */
-	@Scheduled(fixedDelay = 15000)
+	//@Scheduled(fixedDelay = 15000)
 	private void scheduleInboundLinePartialConfirmation() {
 		log.info("-----scheduleInboundLinePartialConfirmation--1-->: ");
         List<InboundLinePartialConfirm> inboundLinePartialConfirmList = inboundLinePartialConfirmRepository
@@ -2336,7 +2336,7 @@ public class InboundHeaderService extends BaseService {
 		return isInventoryCreated;
 	}
 
-	@Scheduled(fixedDelayString = "PT1M", initialDelayString = "PT2M")
+//	@Scheduled(fixedDelayString = "PT1M", initialDelayString = "PT2M")
 	private void updateErroredOutInventory() {
 		List<InventoryTrans> inventoryTransList = inventoryTransRepository.findByReRun(0L);
 		inventoryTransList.stream().forEach(it -> {

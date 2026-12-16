@@ -2354,7 +2354,7 @@ public class PickupLineService extends BaseService {
   /**
    * 
    */
-  	@Scheduled(fixedDelay = 10000)
+  //	@Scheduled(fixedDelay = 10000)
 	private void schedulePostPickupLineProcessV2() {
         log.info("Create QualityHeader/pickupline Inventory confirm Schedule Initiated : " + new Date());
         PickupLineV2 dbPickupLine = getPickUpLineV2();
@@ -2737,7 +2737,7 @@ public class PickupLineService extends BaseService {
 	/**
 	 * 
 	 */
-	@Scheduled(fixedDelayString = "PT1M", initialDelayString = "PT2M")
+//	@Scheduled(fixedDelayString = "PT1M", initialDelayString = "PT2M")
 	private void updateErroredOutInventory() {
 		List<InventoryTrans> inventoryTransList = inventoryTransRepository.findByReRun(0L);
 		inventoryTransList.stream().forEach(it -> {
