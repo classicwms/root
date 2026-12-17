@@ -455,7 +455,7 @@ public class OrderFulfillmentService extends BaseService {
                 int PU_NO_COUNT = (int) Math.ceil(sumOfAllocatedQty / totalCases);
                 log.info(noOfCases + "|" + plusTolerance + "|" + totalCases + "|" + sumOfAllocatedQty+ "|" + PU_NO_COUNT);
                 int i = 1;
-                PU_NO = getNextRangeNumber(10L, companyCodeId, plantId, languageId, warehouseId);
+                PU_NO = getNextRangeNumberForPickup(10L, companyCodeId, plantId, languageId, warehouseId);
                 log.info("OrderFullfillment PickupHeader Creation -------------> Sorted OrdermanagementList ---->  {} ", orderManagementLineList.size());
 
                 for (OrderManagementLineV2 createdOrderManagementLine : sortedOrderManagementLineList) {

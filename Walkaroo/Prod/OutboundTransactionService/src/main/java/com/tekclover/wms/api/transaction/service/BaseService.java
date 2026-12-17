@@ -218,6 +218,13 @@ public class BaseService {
         return nextNumberRange;
     }
 
+    protected synchronized String getNextRangeNumberForPickup(Long NUM_RAN_CODE, String companyCodeId, String plantId,
+                                        String languageId, String warehouseId) {
+        AuthToken authTokenForIDMasterService = authTokenService.getIDMasterServiceAuthToken();
+        String nextNumberRange = idmasterService.getNextNumberRange(NUM_RAN_CODE, warehouseId, companyCodeId, plantId, languageId, authTokenForIDMasterService.getAccess_token());
+        return nextNumberRange;
+    }
+
     /**
      * @param warehouseId
      * @param companyCodeId
