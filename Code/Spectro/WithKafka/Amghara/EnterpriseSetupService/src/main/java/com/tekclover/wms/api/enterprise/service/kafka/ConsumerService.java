@@ -5,10 +5,15 @@ import com.tekclover.wms.api.enterprise.model.kafka.*;
 import com.tekclover.wms.api.enterprise.transaction.repository.*;
 import com.tekclover.wms.api.enterprise.transaction.service.PreOutboundHeaderService;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.QueryTimeoutException;
+import org.hibernate.exception.LockTimeoutException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DeadlockLoserDataAccessException;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
+import javax.persistence.PessimisticLockException;
 import java.util.Date;
 
 @Service
@@ -38,12 +43,18 @@ public class ConsumerService {
     @KafkaListener(topics = "outboundorder-processing-topic-v1", groupId = "outboundorder-processing-group-v1", containerFactory = "outboundOrderProcessingListenerFactory")
     public void consume(OutboundOrderEvent event) throws Exception {
         try {
-        log.info("Outbound Order Processing Consumer received message: {}", event);
-        orderService.outboundOrderProcessing(event.getOutboundOrderV2());
+            log.info("Outbound Order Processing Consumer received message: {}", event);
+            orderService.outboundOrderProcessing(event.getOutboundOrderV2());
             outboundOrderV2Repository.updateProcessStatus(event.getOutboundOrderV2().getOrderId(), 10L, new Date());
+        } catch (CannotAcquireLockException |
+                 DeadlockLoserDataAccessException |
+                 PessimisticLockException |
+                 LockTimeoutException |
+                 QueryTimeoutException e) {
+            log.info("Outbound Order Processing Lock Exception in kafka  " + e.getMessage());
+            outboundOrderV2Repository.updateProcessStatus(event.getOutboundOrderV2().getOrderId(), 400L, new Date());
         } catch (Exception e) {
             log.info("Outbound Order Processing Exception in kafka " + e.getMessage());
-            outboundOrderV2Repository.updateProcessStatus(event.getOutboundOrderV2().getOrderId(), 400L, new Date());
         }
     }
 
