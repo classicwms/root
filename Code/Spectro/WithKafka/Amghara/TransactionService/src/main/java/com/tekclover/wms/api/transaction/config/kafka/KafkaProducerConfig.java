@@ -32,6 +32,7 @@ public class KafkaProducerConfig {
         config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
         config.put(JsonSerializer.ADD_TYPE_INFO_HEADERS, false);
         config.put(ProducerConfig.MAX_REQUEST_SIZE_CONFIG, 52428800);
+        config.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);     // producer retries won't create duplicate messages
         return new DefaultKafkaProducerFactory<>(config);
     }
 
