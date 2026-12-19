@@ -2,12 +2,15 @@ package com.tekclover.wms.api.transaction.service.kafka;
 
 
 import com.tekclover.wms.api.transaction.model.kafka.*;
+import com.tekclover.wms.api.transaction.model.outbound.quality.v2.AddQualityLineV2;
 import com.tekclover.wms.api.transaction.repository.*;
 import com.tekclover.wms.api.transaction.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Service;
 
 import java.lang.reflect.InvocationTargetException;
@@ -201,14 +204,30 @@ public class ConsumerService {
         }
     }
 
-    // QualityLine Creation Process
-    @KafkaListener(topics = "qualityline-create-topic-v6", groupId = "qualityline-create-topic-v6", containerFactory = "qualityLineProcessListenerFactory")
-    public void consume(QualityLineCreateEvent event) throws Exception {
+//    // QualityLine Creation Processa
+//    @KafkaListener(topics = "qualityline-create-topic-v6", groupId = "qualityline-create-topic-v6", containerFactory = "qualityLineProcessListenerFactory")
+//    public void consume(QualityLineCreateEvent event) throws Exception {
+//        try {
+//            log.info("Stock Adjustment Processing Event {} ", event.getQualityLineV2s());
+//        qualityLineService.createQualityLineV2(event.getQualityLineV2s(), event.getLoginUserID());
+//        } catch (Exception e) {
+//            log.info("Quality Line Creation Exception in kafka " + e.getMessage());
+//        }
+//    }
+
+    @KafkaListener(topics = "qualityline-create-topic-v6", groupId = "qualityline-create-topic-v6",
+            containerFactory = "qualityLineProcessListenerFactory")
+    public void consume(QualityLineCreateEvent event,
+                        @Header(KafkaHeaders.RECEIVED_PARTITION_ID) int partition,
+                        @Header(KafkaHeaders.OFFSET) long offset) {
+        long start = System.currentTimeMillis();
+        log.info("QualityLine Create Event START partition={} offset={} lines={}",
+                partition, offset, event.getQualityLineV2s().size());
         try {
-            log.info("Stock Adjustment Processing Event {} ", event.getQualityLineV2s());
-        qualityLineService.createQualityLineV2(event.getQualityLineV2s(), event.getLoginUserID());
-        } catch (Exception e) {
-            log.info("Quality Line Creation Exception in kafka " + e.getMessage());
+            qualityLineService.createQualityLineV2(event.getQualityLineV2s(), event.getLoginUserID());
+            log.info("QualityLine Create Event DONE offset={} in {} ms", offset, System.currentTimeMillis() - start);
+        } catch (Throwable e) {
+            log.error("Quality Line Creation failed partition={} offset={}", partition, offset, e);
         }
     }
 }
