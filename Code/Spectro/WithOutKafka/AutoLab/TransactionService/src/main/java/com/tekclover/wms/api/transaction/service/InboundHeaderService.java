@@ -1824,7 +1824,7 @@ public class InboundHeaderService extends BaseService {
 	private void scheduleInboundLinePartialConfirmation() {
 		log.info("-----scheduleInboundLinePartialConfirmation--1-->: ");
         List<InboundLinePartialConfirm> inboundLinePartialConfirmList = inboundLinePartialConfirmRepository
-                .findByStatusIdAndIsExecutedAndAcceptedQtyNot(24L, 6L, 0D);
+                .findByStatusIdAndIsExecutedAndAcceptedQtyNot(24L, 0L, 0D);
         log.info("-----scheduleInboundLinePartialConfirmation--2-->: " + inboundLinePartialConfirmList);
 
 		inboundLinePartialConfirmList.stream().forEach(inboundLine -> {

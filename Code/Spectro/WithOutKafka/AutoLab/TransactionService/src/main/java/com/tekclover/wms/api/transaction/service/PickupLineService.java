@@ -2353,7 +2353,7 @@ public class PickupLineService extends BaseService {
   /**
    * 
    */
-  	@Scheduled(fixedDelay = 10000)
+  	//@Scheduled(fixedDelay = 10000)
 	private void schedulePostPickupLineProcessV2() {
         log.info("Create QualityHeader/pickupline Inventory confirm Schedule Initiated : " + new Date());
         PickupLineV2 dbPickupLine = getPickUpLineV2();
