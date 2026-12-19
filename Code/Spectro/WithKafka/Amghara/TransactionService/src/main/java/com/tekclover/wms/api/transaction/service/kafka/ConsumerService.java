@@ -205,7 +205,7 @@ public class ConsumerService {
     }
 
 //    // QualityLine Creation Processa
-//    @KafkaListener(topics = "qualityline-create-topic-v6", groupId = "qualityline-create-topic-v6", containerFactory = "qualityLineProcessListenerFactory")
+//    @KafkaListener(topics = "qualityline-create-topic-v7", groupId = "qualityline-create-topic-v7", containerFactory = "qualityLineProcessListenerFactory")
 //    public void consume(QualityLineCreateEvent event) throws Exception {
 //        try {
 //            log.info("Stock Adjustment Processing Event {} ", event.getQualityLineV2s());
@@ -215,7 +215,7 @@ public class ConsumerService {
 //        }
 //    }
 
-    @KafkaListener(topics = "qualityline-create-topic-v6", groupId = "qualityline-create-topic-v6",
+    @KafkaListener(topics = "qualityline-create-topic-v7", groupId = "qualityline-create-topic-v7",
             containerFactory = "qualityLineProcessListenerFactory")
     public void consume(QualityLineCreateEvent event,
                         @Header(KafkaHeaders.RECEIVED_PARTITION_ID) int partition,

@@ -56,7 +56,7 @@ public class KafkaConsumerConfig {
 
     @Bean
     public ConsumerFactory<String, QualityLineCreateEvent> qualityLineProcessConsumerFactory() {
-        return createConsumerFactory(QualityLineCreateEvent.class, "qualityline-create-topic-v6");
+        return createConsumerFactory(QualityLineCreateEvent.class, "qualityline-create-topic-v7");
     }
 
     @Bean
