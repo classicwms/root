@@ -471,11 +471,11 @@ public class OrderService {
 			throw new BadRequestException("Order is getting Duplicated");
 		}
 
-		newOutboundOrder.setProcessedStatusId(1L);
+		newOutboundOrder.setProcessedStatusId(0L);
 		newOutboundOrder.setUpdatedOn(new Date());
 		OutboundOrderV2 outboundOrder = outboundOrderV2Repository.save(newOutboundOrder);
-		log.info("Outbound Order Processing Kafka published---------------------> {} ", newOutboundOrder);
-		producerService.outboundOrderProcessingEvent(new OutboundOrderEvent(outboundOrder));
+//		log.info("Outbound Order Processing Kafka published---------------------> {} ", newOutboundOrder);
+//		producerService.outboundOrderProcessingEvent(new OutboundOrderEvent(outboundOrder));
 		return outboundOrder;
 	}
 

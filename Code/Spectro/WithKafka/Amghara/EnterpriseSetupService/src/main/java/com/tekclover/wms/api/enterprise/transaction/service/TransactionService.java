@@ -465,7 +465,7 @@ public class TransactionService extends BaseService{
     //-------------------------------------------------------------------Outbound warehouse amghara---------------------------------------------------------------
     public WarehouseApiResponse processAmgharaOutboundOrder() throws IllegalAccessException, InvocationTargetException, ParseException {
         WarehouseApiResponse warehouseApiResponse = new WarehouseApiResponse();
-        List<OutboundOrderV2> sqlOutboundList = outboundOrderV2Repository.findTopByProcessedStatusIdAndWarehouseIDOrderByOrderReceivedOn(400L, WAREHOUSE_ID_100);
+        List<OutboundOrderV2> sqlOutboundList = outboundOrderV2Repository.findTopByProcessedStatusIdAndWarehouseIDOrderByOrderReceivedOn(0L, WAREHOUSE_ID_100);
         log.info("amghara ob header list: " + sqlOutboundList);
         if (sqlOutboundList.isEmpty()) {
             warehouseApiResponse.setStatusCode("200");
