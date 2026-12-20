@@ -110,9 +110,9 @@ public class DataSourceConfig {
     private DataSource chnDataSource() {
         return buildDataSource(
                 "CHN",
-                "jdbc:sqlserver://10.10.6.49;databaseName=WMS_CHN",
+                "jdbc:sqlserver://10.20.0.34;databaseName=WMS_CHN",
                 "sa",
-                "PeNw7BcPqLH3C6p57x6lYx"
+                "JpMeGBR84nxvyJx6EPpoOsL8M"
         );
     }
 
