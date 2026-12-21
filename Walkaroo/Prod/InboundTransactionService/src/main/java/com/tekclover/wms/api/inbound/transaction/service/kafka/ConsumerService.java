@@ -43,7 +43,7 @@ public class ConsumerService {
     PutAwayLineAsyncProcess putAwayLineAsyncProcess;
 
     // PutAwayLine Confirmation
-    @KafkaListener(topics = "putawayline-topic-v7", groupId = "putawayline-group-v5", containerFactory = "putAwayListenerFactory")
+    @KafkaListener(topics = "putawayline-topic-v8", groupId = "putawayline-group-v5", containerFactory = "putAwayListenerFactory")
     public void consume(PutAwayLineProcessEvent event) {
         try {
             DataBaseContextHolder.setCurrentDb("WK");
@@ -60,7 +60,7 @@ public class ConsumerService {
     }
 
     // PutAwayLine Save
-    @KafkaListener(topics = "putawayline-save-topic-v2", groupId = "putawayline-save-group-v2", containerFactory = "putAwaySaveListenerFactory")
+    @KafkaListener(topics = "putawayline-save-topic-v3", groupId = "putawayline-save-group-v2", containerFactory = "putAwaySaveListenerFactory")
     public void consume(PutAwayLineCreatedEvent event) {
         try {
             DataBaseContextHolder.setCurrentDb("WK");
@@ -80,7 +80,7 @@ public class ConsumerService {
 
 
     // Inventory Creation
-    @KafkaListener(topics = "inventory-created-topic-v1", groupId = "inventory-save-group-v1", containerFactory = "inventoryCreatedListenerFactory")
+    @KafkaListener(topics = "inventory-created-topic-v2", groupId = "inventory-save-group-v1", containerFactory = "inventoryCreatedListenerFactory")
     public void consume(InventoryEvent event) {
         try {
             DataBaseContextHolder.setCurrentDb("WK");
@@ -98,7 +98,7 @@ public class ConsumerService {
     }
 
     // StorageBin Update
-    @KafkaListener(topics = "storageBin-update-topic-v2", groupId = "storageBin-update-group-v1", containerFactory = "storageBinUpdateListenerFactory")
+    @KafkaListener(topics = "storageBin-update-topic-v3", groupId = "storageBin-update-group-v1", containerFactory = "storageBinUpdateListenerFactory")
     public void updateStorageBin(StorageBinUpdateEvent event) {
         try {
             DataBaseContextHolder.setCurrentDb("WK");
@@ -136,7 +136,7 @@ public class ConsumerService {
   */
 
     // Update  InboundConfirmValidation
-    @KafkaListener(topics = "inboundconfirmvalidation-topic-v2", groupId = "inboundconfirmvalidation-group-v1", containerFactory = "updateInboundConfirmValidationListenerFactory")
+    @KafkaListener(topics = "inboundconfirmvalidation-topic-v3", groupId = "inboundconfirmvalidation-group-v1", containerFactory = "updateInboundConfirmValidationListenerFactory")
     public void updateInboundConfirmValidation(InboundConfirmValidationEvent event) throws Exception {
         try {
             DataBaseContextHolder.setCurrentDb("WK");
@@ -155,7 +155,7 @@ public class ConsumerService {
         }
     }
 
-    @KafkaListener(topics = "update-ibreceivedlines-count-topic-v2", groupId = "update-ibreceivedlines-count-group-v1", containerFactory = "updateIBReceivedLinesCountListenerFactory")
+    @KafkaListener(topics = "update-ibreceivedlines-count-topic-v3", groupId = "update-ibreceivedlines-count-group-v1", containerFactory = "updateIBReceivedLinesCountListenerFactory")
     public void updateIBReceivedLinesCount(IBHeaderReceivedLinesEvent event) {
         try {
             DataBaseContextHolder.setCurrentDb("WK");
@@ -177,7 +177,7 @@ public class ConsumerService {
         }
     }
 
-    @KafkaListener(topics = "sap-request-topic-v1", groupId = "sap-request-group-v1", containerFactory = "sapGrRequestStatusListenerFactory")
+    @KafkaListener(topics = "sap-request-topic-v2", groupId = "sap-request-group-v1", containerFactory = "sapGrRequestStatusListenerFactory")
     public void sapGrRequestStatus(SapGrRequestEvent event) {
         try {
             DataBaseContextHolder.setCurrentDb("WK");

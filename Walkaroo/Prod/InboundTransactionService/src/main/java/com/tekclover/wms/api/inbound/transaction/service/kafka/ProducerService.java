@@ -17,19 +17,19 @@ public class ProducerService {
 
     // PutAwayLine Save
     public void savePutAwayLine(PutAwayLineCreatedEvent event) {
-        kafkaTemplate.send("putawayline-save-topic-v2", event);
+        kafkaTemplate.send("putawayline-save-topic-v3", event);
     }
 
 
 
     // Inventory Creation
     public void createInventory(InventoryEvent event) {
-        kafkaTemplate.send("inventory-created-topic-v1", event);
+        kafkaTemplate.send("inventory-created-topic-v2", event);
     }
 
     // StorageBin update
     public void updateStorageBin(StorageBinUpdateEvent event) {
-        kafkaTemplate.send("storageBin-update-topic-v2", event);
+        kafkaTemplate.send("storageBin-update-topic-v3", event);
     }
 
     // UpdateInboundLine
@@ -39,15 +39,15 @@ public class ProducerService {
 
     // InboundConfirmValidation
     public void updateInboundConfirmValidation(InboundConfirmValidationEvent event) {
-        kafkaTemplate.send("inboundconfirmvalidation-topic-v2", event);
+        kafkaTemplate.send("inboundconfirmvalidation-topic-v3", event);
     }
 
     public void updateIBReceivedLinesCount(IBHeaderReceivedLinesEvent event) {
-        kafkaTemplate.send("update-ibreceivedlines-count-topic-v2", event);
+        kafkaTemplate.send("update-ibreceivedlines-count-topic-v3", event);
     }
 
     public void sapGrPushingEvent(SapGrRequestEvent event) {
-        kafkaTemplate.send("sap-request-topic-v1", event);
+        kafkaTemplate.send("sap-request-topic-v2", event);
     }
 
     public void putAwayHeaderSaveEvent(SapGrRequestEvent event) {
