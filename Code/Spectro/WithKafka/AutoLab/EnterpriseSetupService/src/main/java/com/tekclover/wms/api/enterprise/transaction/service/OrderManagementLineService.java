@@ -2154,7 +2154,7 @@ public class OrderManagementLineService extends BaseService {
      * @param loginUserID
      * @return
      */
-    public OrderManagementLineV2 updateAllocationV2(OrderManagementLineV2 orderManagementLine, Long binClassId,
+    public OrderManagementLineV2 updateAllocationV2(OrderManagementLineV2 orderManagementLine, List<Long> binClassId,
                                                     Double ORD_QTY, String warehouseId, String itemCode, String loginUserID) throws java.text.ParseException {
         // Inventory Strategy Choices
         String INV_STRATEGY = propertiesConfig.getOrderAllocationStrategyCoice();
@@ -2165,7 +2165,7 @@ public class OrderManagementLineService extends BaseService {
         if (INV_STRATEGY.equalsIgnoreCase("SB_BEST_FIT")) { // SB_BEST_FIT
             log.info("SB_BEST_FIT");
 
-            List<InventoryV2> inventoryV2List = inventoryV2Repository.findInventoryGroupByLevel(orderManagementLine.getCompanyCodeId(), orderManagementLine.getPlantId(), orderManagementLine.getLanguageId(),
+            List<InventoryV2> inventoryV2List = inventoryV2Repository.findInventoryGroupByLevelList(orderManagementLine.getCompanyCodeId(), orderManagementLine.getPlantId(), orderManagementLine.getLanguageId(),
                     orderManagementLine.getWarehouseId(), orderManagementLine.getItemCode(), orderManagementLine.getManufacturerName(), 1L, binClassId);
 
             log.info("Group By LeveId Inventory: " + inventoryV2List.size());

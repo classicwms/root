@@ -3335,18 +3335,19 @@ public class PreOutboundHeaderService extends BaseService {
         log.info("orderManagementLine : " + orderManagementLine);
 
         Long OB_ORD_TYP_ID = outboundIntegrationHeader.getOutboundOrderTypeID();
-        Long BIN_CLASS_ID;
+        List<Long> BIN_CLASS_ID;
 
         if (OB_ORD_TYP_ID == 0L || OB_ORD_TYP_ID == 1L || OB_ORD_TYP_ID == 3L) {
 //            List<String> storageSectionIds = Arrays.asList("ZB", "ZC", "ZG", "ZT"); //ZB,ZC,ZG,ZT
-            BIN_CLASS_ID = 1L;
+            BIN_CLASS_ID = Arrays.asList(1L);
             orderManagementLine = createOrderManagementV2(companyCodeId, plantId, languageId, BIN_CLASS_ID, orderManagementLine, preOutboundLine.getWarehouseId(),
                     preOutboundLine.getItemCode(), preOutboundLine.getOrderQty());
         }
 
         if (OB_ORD_TYP_ID == 2L) {
 //            List<String> storageSectionIds = Arrays.asList("ZD"); //ZD
-            BIN_CLASS_ID = 7L;
+
+            BIN_CLASS_ID = Arrays.asList(1L, 7L);
             orderManagementLine = createOrderManagementV2(companyCodeId, plantId, languageId, BIN_CLASS_ID, orderManagementLine, preOutboundLine.getWarehouseId(),
                     preOutboundLine.getItemCode(), preOutboundLine.getOrderQty());
         }
@@ -3367,7 +3368,7 @@ public class PreOutboundHeaderService extends BaseService {
      * @return
      */
     private OrderManagementLineV2 createOrderManagementV2(String companyCodeId, String plantId, String languageId,
-                                                          Long binClassId, OrderManagementLineV2 orderManagementLine,
+                                                          List<Long> binClassId, OrderManagementLineV2 orderManagementLine,
                                                           String warehouseId, String itemCode, Double ORD_QTY) throws ParseException {
         return orderManagementLineService.updateAllocationV2(orderManagementLine, binClassId, ORD_QTY, warehouseId, itemCode, "ORDER_PLACED");
     }
