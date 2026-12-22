@@ -1,21 +1,27 @@
 package com.tekclover.wms.api.transaction.service.kafka;
 
 
+import com.tekclover.wms.api.transaction.model.dto.ImBasicData1;
+import com.tekclover.wms.api.transaction.model.dto.ImBasicData1V2;
 import com.tekclover.wms.api.transaction.model.kafka.*;
 import com.tekclover.wms.api.transaction.model.outbound.quality.v2.AddQualityLineV2;
 import com.tekclover.wms.api.transaction.repository.*;
 import com.tekclover.wms.api.transaction.service.*;
+import com.tekclover.wms.api.transaction.util.CommonUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Service;
 
+import javax.persistence.EntityNotFoundException;
 import java.lang.reflect.InvocationTargetException;
 import java.text.ParseException;
 import java.util.Date;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -66,6 +72,8 @@ public class ConsumerService {
     InboundOrderV2Repository inboundOrderV2Repository;
     @Autowired
     StockAdjustmentMiddlewareService stockAdjustmentMiddlewareService;
+    @Autowired
+    ImBasicData1V2Repository imbasicdata1Repository;
 
 
     // PickupLine Creation Process
@@ -181,6 +189,45 @@ public class ConsumerService {
             log.info("Direct Stock Recepit Save Exception in kafka " + e.getMessage());
         }
     }
+
+
+    @KafkaListener(topics = "imbasicdata1-create-topic-v1", groupId = "imbasicdata1-create-group-v1", containerFactory = "imBasicDataListenerFactory")
+    public void consumeImBasicData1(ImBasicData1Event event) throws ParseException, InvocationTargetException, IllegalAccessException {
+        try {
+        log.info("ImBasicData1 Save Event Started {} ", event);
+        ImBasicData1 im1 = event.getImBasicData1();
+                ImBasicData1V2 dbImBasicData1 = new ImBasicData1V2();
+                Optional<ImBasicData1V2> duplicateImBasicData1 =
+                        imbasicdata1Repository.findByItemCodeAndCompanyCodeIdAndPlantIdAndLanguageIdAndWarehouseIdAndManufacturerPartNoAndDeletionIndicator(
+                                im1.getItemCode(), im1.getCompanyCodeId(), im1.getPlantId(), im1.getLanguageId(), im1.getWarehouseId(), im1.getManufacturerPartNo(), 0L);
+
+                if (!duplicateImBasicData1.isEmpty()) {
+                    log.info("ImbasicData1 is getting duplicate");
+                } else {
+                    BeanUtils.copyProperties(im1, dbImBasicData1, CommonUtils.getNullPropertyNames(im1));
+                    if(im1.getCapacityCheck() != null) {
+                        dbImBasicData1.setCapacityCheck(im1.getCapacityCheck());
+                    }
+                    if(im1.getCapacityCheck() == null) {
+                        dbImBasicData1.setCapacityCheck(false);
+                    }
+                    if(im1.getItemType() == null) {
+                        dbImBasicData1.setItemType(1L);
+                    }
+                    dbImBasicData1.setDeletionIndicator(0L);
+                    dbImBasicData1.setCreatedBy("AMS");
+                    dbImBasicData1.setUpdatedBy("AMS");
+                    dbImBasicData1.setCreatedOn(new Date());
+                    dbImBasicData1.setUpdatedOn(new Date());
+                    imbasicdata1Repository.save(dbImBasicData1);
+                }
+        log.info("ImBasicData1 Save Event Completed {} ", event);
+        } catch (Exception e) {
+            log.info("ImBasicData1 Save Exception in kafka " + e.getMessage());
+        }
+    }
+
+
 
     @KafkaListener(topics = "cyclecountorder-processing-topic-v1", groupId = "cyclecountorder-processing-group-v1", containerFactory = "cycleCountOrderListenerFactory")
     public void consume(CycleCountOrderEvent event) throws ParseException, InvocationTargetException, IllegalAccessException {

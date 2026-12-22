@@ -3,6 +3,7 @@ package com.tekclover.wms.api.transaction.repository;
 import com.tekclover.wms.api.transaction.model.dto.IImbasicData1;
 import com.tekclover.wms.api.transaction.model.dto.ImBasicData1V2;
 import com.tekclover.wms.api.transaction.repository.fragments.StreamableJpaSpecificationRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.PagingAndSortingRepository;
@@ -15,7 +16,7 @@ import java.util.Optional;
 
 @Repository
 @Transactional
-public interface ImBasicData1V2Repository extends PagingAndSortingRepository<ImBasicData1V2,Long>,
+public interface ImBasicData1V2Repository extends JpaRepository<ImBasicData1V2, Long> , PagingAndSortingRepository<ImBasicData1V2,Long>,
 		JpaSpecificationExecutor<ImBasicData1V2>, StreamableJpaSpecificationRepository<ImBasicData1V2> {
 
 	@Query (value = "SELECT TEXT AS description, MFR_PART AS manufacturePart FROM tblimbasicdata1 \r\n"

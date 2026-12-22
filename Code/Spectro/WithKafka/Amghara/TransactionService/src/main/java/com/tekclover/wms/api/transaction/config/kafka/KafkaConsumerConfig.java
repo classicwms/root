@@ -1,5 +1,6 @@
 package com.tekclover.wms.api.transaction.config.kafka;
 
+import com.tekclover.wms.api.transaction.model.dto.ImBasicData1;
 import com.tekclover.wms.api.transaction.model.kafka.*;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
@@ -77,6 +78,11 @@ public class KafkaConsumerConfig {
     @Bean
     public ConsumerFactory<String, DeliveryConfirmEvent> deliveryConfirmEventConsumerFactory() {
         return createConsumerFactory(DeliveryConfirmEvent.class, "delivery-confirm-topic-v1");
+    }
+
+    @Bean
+    public ConsumerFactory<String, ImBasicData1Event> imBasicData1ConsumerFactory() {
+        return createConsumerFactory(ImBasicData1Event.class, "imbasicdata1-create-topic-v1");
     }
 
     public ConsumerFactory<String, InboundOrderEvent> inboundOrderConsumerFactory() {
@@ -289,6 +295,14 @@ public class KafkaConsumerConfig {
     public ConcurrentKafkaListenerContainerFactory<String, StockAdjustmentEvent> stockAdjustListenerFactory() {
         ConcurrentKafkaListenerContainerFactory<String, StockAdjustmentEvent> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(stockAdjustmentOrderEventConsumerFactory());
+        factory.setConcurrency(10);
+        return factory;
+    }
+
+    @Bean("imBasicDataListenerFactory")
+    public ConcurrentKafkaListenerContainerFactory<String, ImBasicData1Event> imBasicData1EventListenerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, ImBasicData1Event> factory = new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(imBasicData1ConsumerFactory());
         factory.setConcurrency(10);
         return factory;
     }
