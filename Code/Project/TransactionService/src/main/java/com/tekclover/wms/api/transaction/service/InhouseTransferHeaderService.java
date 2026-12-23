@@ -47,6 +47,8 @@ import com.tekclover.wms.api.transaction.util.CommonUtils;
 import com.tekclover.wms.api.transaction.util.DateUtils;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
 @Service
@@ -80,7 +82,14 @@ public class InhouseTransferHeaderService extends BaseService {
 	
 	@Autowired
  	private InventoryTransRepository inventoryTransRepository;
-	
+
+	private TransactionTemplate transactionTemplate;
+
+	@Autowired
+	public void setTransactionManager(PlatformTransactionManager transactionManager) {
+		this.transactionTemplate = new TransactionTemplate(transactionManager);
+	}
+
 	/**
 	 * getInHouseTransferHeaders
 	 * @return
@@ -319,6 +328,41 @@ public class InhouseTransferHeaderService extends BaseService {
 		responseHeader.setInhouseTransferLine(responseLines);
 		return responseHeader;
 	}
+
+	/**
+	 *
+	 * @param createdInhouseTransferHeader createdInhouseTransferHeader
+	 * @param createdInhouseTransferLine createdInhouseTransferLine
+	 * @param loginUserID loginUserID
+	 */
+	private void updateInventory(InhouseTransferHeader createdInhouseTransferHeader,
+								 InhouseTransferLine createdInhouseTransferLine, String loginUserID) {
+		int maxAttempts = 3;
+		for (int attempt = 1; ; attempt++) {
+			try {
+				transactionTemplate.execute(status -> {
+					try {
+						doUpdateInventory(createdInhouseTransferHeader, createdInhouseTransferLine, loginUserID);
+					} catch (RuntimeException e) {
+						throw e;
+					} catch (Exception e) {
+						throw new IllegalStateException(e);
+					}
+					return null;
+				});
+				return; // success
+			} catch (CannotAcquireLockException e) {
+				log.warn("Inventory transfer deadlock, attempt {}/{}", attempt, maxAttempts);
+				if (attempt == maxAttempts) throw e;
+				try {
+					Thread.sleep(200L * attempt);
+				} catch (InterruptedException ie) {
+					Thread.currentThread().interrupt();
+					throw e;
+				}
+			}
+		}
+	}
 	
 	/**
 	 * 
@@ -328,7 +372,7 @@ public class InhouseTransferHeaderService extends BaseService {
 	 * @throws InvocationTargetException 
 	 * @throws IllegalAccessException 
 	 */
-	private void updateInventory(InhouseTransferHeader createdInhouseTransferHeader, 
+	private void doUpdateInventory(InhouseTransferHeader createdInhouseTransferHeader,
 			InhouseTransferLine createdInhouseTransferLine, String loginUserID) throws IllegalAccessException, InvocationTargetException {
 		Long transferTypeId = createdInhouseTransferHeader.getTransferTypeId();
 		String transferMethod = createdInhouseTransferHeader.getTransferMethod();
