@@ -5866,4 +5866,62 @@ public interface InventoryV2Repository extends PagingAndSortingRepository<Invent
                                             @Param("itemCode") String itemCode,
                                             @Param("binClassId") Long binClassId,
                                             @Param("stockTypeId") Long stockTypeId);
+
+
+    @Query(value = "SELECT TOP (:limit) i.* FROM tblinventory i \n" +
+            "WHERE i.inv_id IN ( \n" +
+            "   SELECT MAX(x.inv_id) FROM tblinventory x \n" +
+            "   WHERE x.c_id = :companyCodeId AND x.plant_id = :plantId AND x.lang_id = :languageId AND x.wh_id = :warehouseId \n" +
+            "     AND x.itm_code = :itemCode \n" +
+            "     AND (:manufacturerName IS NULL OR x.mfr_name = :manufacturerName) \n" +
+            "     AND x.is_deleted = 0 \n" +
+            "   GROUP BY x.itm_code, x.barcode_id, x.mfr_name, x.pack_barcode, x.stck_typ_id, x.plant_id, x.wh_id, x.c_id, x.lang_id) \n" +
+            " AND (:packBarcodes IS NULL OR i.pack_barcode = :packBarcodes) \n" +
+            " AND i.bin_cl_id IN (:binClassId) \n" +
+            " AND i.stck_typ_id = :stockTypeId \n" +
+            " AND (:mtoNumber IS NULL OR i.mto_number = :mtoNumber) \n" +
+            " AND i.is_deleted = 0 AND i.inv_qty > 0 \n" +
+            " AND NOT EXISTS (SELECT 1 FROM tblordermangementline o \n" +              // VERIFY column name barcode_id
+            "                 WHERE o.PARTNER_ITEM_BARCODE = i.barcode_id AND o.status_id IN (42, 43, 48) AND o.is_deleted = 0) \n" +
+            "ORDER BY i.bin_cl_id DESC", nativeQuery = true)
+    List<InventoryV2> getInventoryFFMMtoForAllocationV5(@Param("companyCodeId") String companyCodeId,
+                                                        @Param("plantId") String plantId,
+                                                        @Param("languageId") String languageId,
+                                                        @Param("warehouseId") String warehouseId,
+                                                        @Param("itemCode") String itemCode,
+                                                        @Param("manufacturerName") String manufacturerName,
+                                                        @Param("packBarcodes") String packBarcodes,
+                                                        @Param("binClassId") List<Long> binClassId,
+                                                        @Param("stockTypeId") Long stockTypeId,
+                                                        @Param("mtoNumber") String mtoNumber,
+                                                        @Param("limit") int limit);
+
+
+    @Query(value = "SELECT TOP (:limit) i.* FROM tblinventory i \n" +
+            "WHERE i.inv_id IN ( \n" +
+            "   SELECT MAX(x.inv_id) FROM tblinventory x \n" +
+            "   WHERE x.c_id = :companyCodeId AND x.plant_id = :plantId AND x.lang_id = :languageId AND x.wh_id = :warehouseId \n" +
+            "     AND x.itm_code = :itemCode \n" +
+            "     AND (:manufacturerName IS NULL OR x.mfr_name = :manufacturerName) \n" +
+            "     AND x.is_deleted = 0 \n" +
+            "   GROUP BY x.itm_code, x.barcode_id, x.mfr_name, x.pack_barcode, x.stck_typ_id, x.plant_id, x.wh_id, x.c_id, x.lang_id) \n" +
+            " AND (:packBarcodes IS NULL OR i.pack_barcode = :packBarcodes) \n" +
+            " AND i.bin_cl_id IN (:binClassId) \n" +
+            " AND i.stck_typ_id = :stockTypeId \n" +
+            " AND i.mto_number is null \n" +
+            " AND i.is_deleted = 0 AND i.inv_qty > 0 \n" +
+            " AND NOT EXISTS (SELECT 1 FROM tblordermangementline o \n" +              // VERIFY column name barcode_id
+            "                 WHERE o.PARTNER_ITEM_BARCODE = i.barcode_id AND o.status_id IN (42, 43, 48) AND o.is_deleted = 0) \n" +
+            "ORDER BY i.bin_cl_id, i.ref_field_10, i.st_bin", nativeQuery = true)
+    List<InventoryV2> getInventoryFFMForAllocationV5(@Param("companyCodeId") String companyCodeId,
+                                                     @Param("plantId") String plantId,
+                                                     @Param("languageId") String languageId,
+                                                     @Param("warehouseId") String warehouseId,
+                                                     @Param("itemCode") String itemCode,
+                                                     @Param("manufacturerName") String manufacturerName,
+                                                     @Param("packBarcodes") String packBarcodes,
+                                                     @Param("binClassId") List<Long> binClassId,
+                                                     @Param("stockTypeId") Long stockTypeId,
+                                                     @Param("limit") int limit);
+
 }

@@ -94,6 +94,9 @@ public class WarehouseController extends  BaseService {
 	@Autowired
 	OrderFulfillmentService orderFulfillmentService;
 
+	@Autowired
+	OrderFullFillmentServiceV5 orderFullFillmentServiceV5;
+
 	/*----------------------------INBOUND------------------------------------------------------------*/
     
 	// ASN
@@ -855,12 +858,15 @@ public class WarehouseController extends  BaseService {
 			DataBaseContextHolder.clear();
 			DataBaseContextHolder.setCurrentDb(currentDB);
 			log.info("order/fullfillment/v3 ----------> CurrentDB --> " + currentDB);
-			List<OutboundHeaderV2> outboundHeaderV2 = orderFulfillmentService.sapOutboundOrderFullfillment(obIntegrationHeaderV2List);
-//			if(currentDB.equalsIgnoreCase("CHN")) {
-//				 outboundHeaderV2 = orderFulfillmentService.sapOutboundOrderFullfillment(obIntegrationHeaderV2List);
-//			} else {
-//				 outboundHeaderV2 = obOrderProcessingFTService.sapOutboundOrderFullfillment(obIntegrationHeaderV2List);
-//			}
+			List<OutboundHeaderV2> outboundHeaderV2 = null;
+//			List<OutboundHeaderV2> outboundHeaderV2 = orderFulfillmentService.sapOutboundOrderFullfillment(obIntegrationHeaderV2List);
+			if(currentDB.equalsIgnoreCase("HYD")) {
+				log.info("HYD Warehouse Order fullfillment Started ");
+				 outboundHeaderV2 = orderFullFillmentServiceV5.sapOutboundOrderFullfillmentV5(obIntegrationHeaderV2List);
+				log.info("HYD Warehouse Order fullfillment Completed ");
+			} else {
+				 outboundHeaderV2 = orderFulfillmentService.sapOutboundOrderFullfillment(obIntegrationHeaderV2List);
+			}
 			return new ResponseEntity<>(outboundHeaderV2, HttpStatus.OK);
 		} finally {
 			DataBaseContextHolder.clear();

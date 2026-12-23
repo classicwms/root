@@ -131,4 +131,9 @@ public interface PreOutboundLineV2Repository extends JpaRepository<PreOutboundLi
 
     void deleteByCompanyCodeIdAndPlantIdAndWarehouseIdAndRefDocNumberAndDeletionIndicator(
             String companyCodeId, String plantId, String warehouseId, String refDocNumber, Long deletionIndicator);
+
+
+    List<PreOutboundLineV2> findByCompanyCodeIdAndPlantIdAndLanguageIdAndWarehouseIdAndRefDocNumberInAndDeletionIndicator(
+            String companyCodeId, String plantId, String languageId, String warehouseId,
+            List<String> refDocNumbers, Long deletionIndicator);
 }
