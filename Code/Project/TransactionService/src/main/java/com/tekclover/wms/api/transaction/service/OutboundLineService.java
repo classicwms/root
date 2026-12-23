@@ -2132,7 +2132,8 @@ public class OutboundLineService extends BaseService {
 			log.info("ReferenceField2 : " + confirmedOutboundLine.getReferenceField2());
 			
 			if (confirmedOutboundLine.getDeliveryQty() != null && confirmedOutboundLine.getDeliveryQty() > 0) {
-				confirmedOutboundLine.setDeliveryConfirmedOn(new Date());
+
+//				confirmedOutboundLine.setDeliveryConfirmedOn(new Date());
 				ShipmentLine shipmentLine = new ShipmentLine();
 				
 				// SKU	<-	ITM_CODE
@@ -2151,8 +2152,9 @@ public class OutboundLineService extends BaseService {
 				shipmentLine.setShippedQty(confirmedOutboundLine.getDeliveryQty());
 				
 				// Delivery Date <-	DLV_CNF_ON
-				String date = DateUtils.date2String_MMDDYYYY(confirmedOutboundLine.getDeliveryConfirmedOn());
-				shipmentLine.setDeliveryDate(date);
+				String deliveryDate = DateUtils.date2String_MMDDYYYY(new Date());
+//				String date = DateUtils.date2String_MMDDYYYY(confirmedOutboundLine.getDeliveryConfirmedOn());
+				shipmentLine.setDeliveryDate(deliveryDate);
 				
 				// Store ID <-	PARTNER_CODE
 				shipmentLine.setStoreId(confirmedOutboundLine.getPartnerCode());
