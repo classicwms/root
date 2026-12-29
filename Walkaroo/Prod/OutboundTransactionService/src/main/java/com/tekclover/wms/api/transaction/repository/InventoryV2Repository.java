@@ -2028,7 +2028,7 @@ public interface InventoryV2Repository extends PagingAndSortingRepository<Invent
             "is_deleted = 0 \n" +
             "group by itm_code,barcode_id,mfr_name,pack_barcode,st_bin,plant_id,wh_id,c_id,lang_id \n" +
 
-            "SELECT \n" +
+            "SELECT top 1 \n" +
             "iv.INV_ID inventoryId, \n" +
             "iv.LANG_ID languageId, \n" +
             "iv.C_ID companyCodeId,\n" +
