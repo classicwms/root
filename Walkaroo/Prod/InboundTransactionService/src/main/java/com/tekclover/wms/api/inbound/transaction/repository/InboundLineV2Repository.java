@@ -365,5 +365,18 @@ public interface InboundLineV2Repository extends JpaRepository<InboundLineV2, Lo
             @Param("barcodeId") String barcodeId,
             @Param("deletionIndicator") Long deletionIndicator);
 
+    // ================= Putaway confirm V3.1 (bulk) =================
+
+    /** Locks the rows until the transaction ends, so two confirmations cannot overwrite each other's quantity. */
+    @Query(value = "select IB_LINE_NO, ITM_CODE, ORD_QTY, ACCEPT_QTY, DAMAGE_QTY from tblinboundline WITH (UPDLOCK, ROWLOCK) "
+            + "where C_ID = :companyCode and PLANT_ID = :plantId and LANG_ID = :languageId and WH_ID = :warehouseId "
+            + "and REF_DOC_NO = :refDocNumber and PRE_IB_NO = :preInboundNo and IB_LINE_NO in (:lineNos) "
+            + "and IS_DELETED = 0 order by IB_LINE_NO, ITM_CODE", nativeQuery = true)
+    java.util.List<Object[]> lockQuantitiesV3_1(
+            @Param("companyCode") String companyCode, @Param("plantId") String plantId,
+            @Param("languageId") String languageId, @Param("warehouseId") String warehouseId,
+            @Param("refDocNumber") String refDocNumber, @Param("preInboundNo") String preInboundNo,
+            @Param("lineNos") java.util.List<Long> lineNos);
+
 }
 

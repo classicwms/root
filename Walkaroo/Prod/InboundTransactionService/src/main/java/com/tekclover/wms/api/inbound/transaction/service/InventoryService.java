@@ -4295,4 +4295,89 @@ public class InventoryService extends BaseService {
         return newInventoryBinClassId1;
     }
 
+    // ================= Putaway confirm V3.1 (bulk) =================
+
+    /**
+     * Builds the stock rows for one putaway line without any database call:
+     * the reduced receiving (bin class 3) row and the new row in the confirmed bin.
+     * Same values as createInventoryNonCBMV3 / createInventoryInPutAwayLine.
+     *
+     * @param itemType     item code, item type id, item type text - or null
+     * @param saveAnyQty   true: HYD/MDU rule, false: new row only when the quantity is 1 (other plants)
+     */
+    public List<InventoryV2> buildPutAwayInventoryV3_1(PutAwayLineV2 line, InventoryV2 receiving, StorageBinV2 bin,
+                                                       Object[] itemType, String stockTypeDescription,
+                                                       String loginUserId, boolean saveAnyQty) {
+        List<InventoryV2> rows = new ArrayList<>();
+        Date now = new Date();
+        double putAwayQty = round(line.getPutawayConfirmedQty());
+
+        InventoryV2 reduced = new InventoryV2();
+        BeanUtils.copyProperties(receiving, reduced, CommonUtils.getNullPropertyNames(receiving));
+        double remainingQty = Math.max(0D, round(round(receiving.getInventoryQuantity()) - putAwayQty));
+        double allocatedQty = round(receiving.getAllocatedQuantity());
+        reduced.setInventoryQuantity(remainingQty);
+        reduced.setAllocatedQuantity(allocatedQty);
+        reduced.setReferenceField4(remainingQty + allocatedQty);
+        setItemTypeV3_1(reduced, itemType);
+        reduced.setReferenceDocumentNo(line.getRefDocNumber());
+        reduced.setReferenceOrderNo(line.getRefDocNumber());
+        reduced.setUpdatedBy(loginUserId);
+        reduced.setCreatedOn(receiving.getCreatedOn());
+        reduced.setUpdatedOn(now);
+        reduced.setInventoryId(null);
+        rows.add(reduced);
+
+        if (!saveAnyQty && putAwayQty != 1) {
+            log.warn("No new stock row for barcode {}: confirmed quantity is {}, expected 1", line.getBarcodeId(), putAwayQty);
+            return rows;
+        }
+
+        InventoryV2 stock = new InventoryV2();
+        BeanUtils.copyProperties(line, stock, CommonUtils.getNullPropertyNames(line));
+        stock.setCompanyCodeId(line.getCompanyCode());
+        stock.setVariantCode(1L);
+        stock.setVariantSubCode("1");
+        stock.setStorageMethod("1");
+        stock.setBatchSerialNumber("1");
+        stock.setPackBarcodes(PACK_BARCODE);
+        stock.setDeletionIndicator(0L);
+        stock.setReferenceField8(line.getDescription());
+        stock.setReferenceField9(line.getManufacturerName());
+        stock.setManufacturerCode(line.getManufacturerName());
+        stock.setDescription(line.getDescription());
+        stock.setReferenceDocumentNo(line.getRefDocNumber());
+        stock.setReferenceOrderNo(line.getRefDocNumber());
+        stock.setMtoNumber(receiving.getMtoNumber());
+        stock.setStorageBin(bin.getStorageBin());
+        stock.setBinClassId(bin.getBinClassId());
+        stock.setReferenceField10(bin.getStorageSectionId());
+        stock.setStorageSectionId(bin.getStorageSectionId());
+        stock.setReferenceField5(bin.getAisleNumber());
+        stock.setReferenceField6(bin.getShelfId());
+        stock.setReferenceField7(bin.getRowId());
+        stock.setLevelId(String.valueOf(bin.getFloorId()));
+        stock.setStockTypeId(1L);
+        stock.setStockTypeDescription(stockTypeDescription);
+        stock.setSpecialStockIndicatorId(1L);
+        stock.setInventoryQuantity(putAwayQty);
+        stock.setAllocatedQuantity(0D);
+        stock.setReferenceField4(putAwayQty);
+        stock.setInventoryUom(line.getPutAwayUom());
+        stock.setCreatedBy(loginUserId);
+        stock.setUpdatedBy(loginUserId);
+        setItemTypeV3_1(stock, itemType);
+        stock.setCreatedOn(now);
+        stock.setUpdatedOn(now);
+        rows.add(stock);
+        return rows;
+    }
+
+    private void setItemTypeV3_1(InventoryV2 inventory, Object[] itemType) {
+        if (inventory.getItemType() == null && itemType != null) {
+            inventory.setItemType(itemType[1] == null ? null : ((Number) itemType[1]).longValue());
+            inventory.setItemTypeDescription((String) itemType[2]);
+        }
+    }
+
 }

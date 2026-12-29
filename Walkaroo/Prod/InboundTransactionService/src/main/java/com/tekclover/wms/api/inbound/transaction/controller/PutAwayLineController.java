@@ -241,6 +241,8 @@ public class PutAwayLineController {
             List<PutAwayLineV2> createdPutAwayLine = null;
             if(db.equalsIgnoreCase("HYD") || db.equalsIgnoreCase("MDU")) {
                 createdPutAwayLine = putawaylineService.putAwayLineConfirmValidation(newPutAwayLine, loginUserID);
+            } else if(db.equalsIgnoreCase("AHM")) {
+                createdPutAwayLine = putawaylineService.putAwayConfirmV3_1(newPutAwayLine, loginUserID);
             } else {
                  createdPutAwayLine = putawaylineService.putAwayConfirmProcess(newPutAwayLine, loginUserID);
             }

@@ -2,17 +2,14 @@ package com.tekclover.wms.api.inbound.transaction.service;
 
 import java.lang.reflect.InvocationTargetException;
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import javax.persistence.EntityNotFoundException;
 import javax.validation.Valid;
 
 import com.google.common.collect.Lists;
+import com.tekclover.wms.api.inbound.transaction.model.inbound.putaway.v2.PutAwayLineFailure;
 import com.tekclover.wms.api.inbound.transaction.model.kafka.event.*;
 import com.tekclover.wms.api.inbound.transaction.repository.*;
 import com.tekclover.wms.api.inbound.transaction.service.kafka.ProducerService;
@@ -150,6 +147,16 @@ public class PutAwayLineService extends BaseService {
 
     @Autowired
     ProducerService producerService;
+
+    // Putaway confirm V3.1
+    @Autowired
+    private PutAwayLineFailureRepository putAwayLineFailureRepository;
+
+    @Autowired
+    private org.springframework.transaction.PlatformTransactionManager transactionManager;
+
+    @javax.persistence.PersistenceContext
+    private javax.persistence.EntityManager entityManager;
     //--------------------------------------------------------------------------------------------
 
     /**
@@ -4535,5 +4542,546 @@ public class PutAwayLineService extends BaseService {
         }
     }
 
+// ================= Putaway confirm V3.1 (bulk). The original methods above are unchanged. =================
 
+    private static final int LOOKUP_SIZE_V3_1 = 1000;       // SQL Server allows 2100 parameters per query
+    private static final int SAVE_SIZE_V3_1 = 100;          // lines per transaction
+
+    /**
+     * New version of putAwayLineConfirmValidation and putAwayConfirmProcess, for all plants.
+     * Checks the request with a few bulk queries, starts the save in the background and returns.
+     * The header becomes 20 only when its line and stock are saved, see processPutAwayConfirmV3_1.
+     *
+     * @return HYD/MDU: the lines not confirmed before. Other plants: the request, as before.
+     */
+    public List<PutAwayLineV2> putAwayConfirmV3_1(List<PutAwayLineV2> newPutAwayLines, String loginUserID) {
+        if (newPutAwayLines == null || newPutAwayLines.isEmpty()) {
+            throw new BadRequestException("No putaway lines to confirm");
+        }
+        long start = System.currentTimeMillis();
+        for (PutAwayLineV2 line : newPutAwayLines) {
+            if (line.getPutawayConfirmedQty() == null || line.getPutawayConfirmedQty() <= 0) {
+                throw new BadRequestException("Putaway Confirm Qty cannot be zero or negative --> " + line.getBarcodeId());
+            }
+            if (line.getBarcodeId() == null || line.getRefDocNumber() == null || line.getPreInboundNo() == null) {
+                throw new BadRequestException("Barcode, order number and pre inbound number are required --> " + line.getBarcodeId());
+            }
+        }
+
+        PutAwayLineV2 first = newPutAwayLines.get(0);
+        String companyCode = first.getCompanyCode();
+        String plantId = first.getPlantId();
+        String languageId = first.getLanguageId();
+        String warehouseId = first.getWarehouseId();
+
+        Map<String, StorageBinV2> bins = findBinsV3_1(newPutAwayLines);
+        Set<String> invalidBins = newPutAwayLines.stream().map(PutAwayLineV2::getConfirmedStorageBin)
+                .filter(bin -> !bins.containsKey(keyV3_1(bin))).map(String::valueOf).collect(Collectors.toCollection(TreeSet::new));
+        if (!invalidBins.isEmpty()) {
+            throw new BadRequestException("Invalid StorageBin --> " + invalidBins);
+        }
+
+        Date now = new Date();
+        Map<String, Date> assignedOnByPallet = new HashMap<>();
+        List<PutAwayLineV2> toConfirm = new ArrayList<>();
+        Map<List<String>, List<PutAwayLineV2>> orders = newPutAwayLines.stream().collect(Collectors.groupingBy(
+                line -> Arrays.asList(line.getRefDocNumber(), line.getPreInboundNo()), LinkedHashMap::new, Collectors.toList()));
+        Map<List<String>, List<PutAwayLineV2>> toPublish = new LinkedHashMap<>();
+
+        for (Map.Entry<List<String>, List<PutAwayLineV2>> order : orders.entrySet()) {
+            Set<String> seen = new HashSet<>();
+            for (List<PutAwayLineV2> part : Lists.partition(order.getValue(), LOOKUP_SIZE_V3_1)) {
+                putAwayLineV2Repository.findConfirmedBarcodesV3_1(companyCode, plantId, languageId, warehouseId,
+                        order.getKey().get(0), barcodesV3_1(part)).forEach(barcode -> seen.add(keyV3_1(barcode)));
+            }
+            for (PutAwayLineV2 newPutAwayLine : order.getValue()) {
+                if (!seen.add(keyV3_1(newPutAwayLine.getBarcodeId()))) {
+                    log.info("Barcode {} is already confirmed or repeated in the request", newPutAwayLine.getBarcodeId());
+                    continue;
+                }
+                PutAwayLineV2 line = new PutAwayLineV2();
+                BeanUtils.copyProperties(newPutAwayLine, line, CommonUtils.getNullPropertyNames(newPutAwayLine));
+                line.setLevelId(String.valueOf(bins.get(keyV3_1(line.getConfirmedStorageBin())).getFloorId()));
+                String pallet = keyV3_1(line.getPalletId());
+                if (!pallet.isEmpty() && !assignedOnByPallet.containsKey(pallet)) {
+                    assignedOnByPallet.put(pallet, palletIdAssignmentRepository.getAssignedOn(
+                            companyCode, plantId, languageId, warehouseId, line.getPalletId()));
+                }
+                Date assignedOn = assignedOnByPallet.get(pallet);
+                line.setAssignedOn(assignedOn);
+                line.setReferenceField1(leadTimeMinutesV3_1(assignedOn, now));
+                toConfirm.add(line);
+                toPublish.computeIfAbsent(order.getKey(), k -> new ArrayList<>()).add(line);
+            }
+        }
+
+        // One task per order, so the lines of an order are saved one batch after another
+        toPublish.values().forEach(lines -> putAwayLineAsyncProcess.confirmPutAwayV3_1(lines, loginUserID));
+        log.info("Putaway confirm V3.1 queued | plant: {} | received: {} | queued: {} | orders: {} | {} ms", plantId,
+                newPutAwayLines.size(), toConfirm.size(), toPublish.size(), System.currentTimeMillis() - start);
+        return isKafkaPlantV3_1(plantId, warehouseId) ? toConfirm : newPutAwayLines;
+    }
+
+    /**
+     * New version of putAwayLineConfirmKafka and putAwayLineConfirmNonCBMV3. All lines must belong to one order.
+     * Safe to run again with the same lines. Database outages are thrown, so that the caller tries again;
+     * a barcode with a data problem goes to tblputawaylinefailure and the others continue.
+     */
+    public void processPutAwayConfirmV3_1(List<PutAwayLineV2> putAwayLines, String loginUserID) {
+        long start = System.currentTimeMillis();
+        PutAwayLineV2 first = putAwayLines.get(0);
+        String companyCode = first.getCompanyCode();
+        String plantId = first.getPlantId();
+        String languageId = first.getLanguageId();
+        String warehouseId = first.getWarehouseId();
+        String refDocNumber = first.getRefDocNumber();
+        String preInboundNo = first.getPreInboundNo();
+        boolean kafkaPlant = isKafkaPlantV3_1(plantId, warehouseId);
+
+        PutAwayLookupV3_1 lookup = new PutAwayLookupV3_1();
+        lookup.loginUserID = loginUserID;
+        lookup.kafkaPlant = kafkaPlant;
+        lookup.bins = findBinsV3_1(putAwayLines);
+        lookup.statusText = getStatusDescription(20L, languageId);
+        lookup.stockTypeText = getStockTypeDesc(companyCode, plantId, languageId, warehouseId, 1L);
+        List<Long> lineNos = lineNosV3_1(putAwayLines);
+        for (List<Long> part : Lists.partition(lineNos, LOOKUP_SIZE_V3_1)) {
+            lookup.stagingLines.addAll(stagingLineV2Repository.findByLineNosV3_1(
+                    companyCode, plantId, languageId, warehouseId, refDocNumber, preInboundNo, part));
+        }
+        List<String> itemCodes = putAwayLines.stream().map(PutAwayLineV2::getItemCode).filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        for (List<String> part : Lists.partition(itemCodes, LOOKUP_SIZE_V3_1)) {
+            stagingLineV2Repository.findItemTypesV3_1(companyCode, plantId, languageId, warehouseId, part)
+                    .forEach(row -> lookup.itemTypes.putIfAbsent(keyV3_1((String) row[0]), row));
+        }
+
+        int saved = 0;
+        int failed = 0;
+        for (List<PutAwayLineV2> part : Lists.partition(putAwayLines, SAVE_SIZE_V3_1)) {
+            try {
+                saved += saveInTransactionV3_1(part, lookup);
+            } catch (RuntimeException e) {
+                log.warn("Bulk save failed for order {}, saving {} barcodes one by one. Reason: {}", refDocNumber, part.size(), e.toString());
+                for (PutAwayLineV2 line : part) {
+                    try {
+                        saved += saveInTransactionV3_1(Collections.singletonList(line), lookup);
+                    } catch (RuntimeException lineError) {
+                        if (isTemporaryV3_1(lineError)) {
+                            throw lineError;
+                        }
+                        failed++;
+                        saveFailureV3_1(line, lineError);
+                    }
+                }
+            }
+        }
+        long savedAt = System.currentTimeMillis();
+
+        if (kafkaPlant) {
+            Long receivedLines = putAwayLineV2Repository.getReceivedLinesCount(companyCode, plantId, languageId, warehouseId, refDocNumber, preInboundNo);
+            putAwayLineV2Repository.updateReceivedLinesCount(receivedLines == null ? 0L : receivedLines,
+                    companyCode, plantId, languageId, warehouseId, refDocNumber, preInboundNo);
+            producerService.updateInboundConfirmValidation(new InboundConfirmValidationEvent(
+                    companyCode, plantId, languageId, warehouseId, refDocNumber, preInboundNo, loginUserID));
+        } else {
+            putAwayLineV2Repository.updateInboundHeaderRxdLinesCountProc(companyCode, plantId, languageId, warehouseId, refDocNumber, preInboundNo);
+            try {
+                inboundConfirmValidation(companyCode, plantId, languageId, warehouseId, refDocNumber, preInboundNo, loginUserID);
+            } catch (Exception e) {
+                // Not retried: the order confirmation may already have been sent to other systems
+                log.error("Putaway lines are saved, but automatic inbound confirmation failed for order {}", refDocNumber, e);
+            }
+        }
+        log.info("Putaway confirm V3.1 done | plant: {} | order: {} | lines: {} | saved: {} | failed: {} | save {} ms | total {} ms", plantId,
+                refDocNumber, putAwayLines.size(), saved, failed, savedAt - start, System.currentTimeMillis() - start);
+    }
+
+    /** Values that are the same for all lines of one order. */
+    private static class PutAwayLookupV3_1 {
+        private String loginUserID;
+        private boolean kafkaPlant;
+        private String statusText;
+        private String stockTypeText;
+        private Map<String, StorageBinV2> bins;
+        private final List<StagingLineEntityV2> stagingLines = new ArrayList<>();
+        private final Map<String, Object[]> itemTypes = new HashMap<>();
+    }
+
+    private int saveInTransactionV3_1(List<PutAwayLineV2> lines, PutAwayLookupV3_1 lookup) {
+        Integer saved = new org.springframework.transaction.support.TransactionTemplate(transactionManager)
+                .execute(status -> savePutAwayLinesV3_1(lines, lookup));
+        return saved == null ? 0 : saved;
+    }
+
+    /** Header, putaway line, stock, bin and inbound line are saved together or not at all. */
+    private int savePutAwayLinesV3_1(List<PutAwayLineV2> requested, PutAwayLookupV3_1 lookup) {
+        PutAwayLineV2 first = requested.get(0);
+        String companyCode = first.getCompanyCode();
+        String plantId = first.getPlantId();
+        String languageId = first.getLanguageId();
+        String warehouseId = first.getWarehouseId();
+        String refDocNumber = first.getRefDocNumber();
+        String preInboundNo = first.getPreInboundNo();
+        List<String> barcodes = barcodesV3_1(requested);
+
+        // First, because it also locks the headers: a second confirmation of the same barcode waits here and then sees the saved line
+        updateHeadersV3_1(requested);
+
+        Set<String> done = putAwayLineV2Repository.findConfirmedBarcodesV3_1(companyCode, plantId, languageId, warehouseId, refDocNumber, barcodes)
+                .stream().map(this::keyV3_1).collect(Collectors.toCollection(HashSet::new));
+        List<PutAwayLineV2> newLines = requested.stream().filter(line -> done.add(keyV3_1(line.getBarcodeId()))).collect(Collectors.toList());
+        if (newLines.isEmpty()) {
+            return 0;
+        }
+
+        Map<String, List<PutAwayHeaderV2>> headers = putAwayHeaderV2Repository.findByBarcodesV3_1(
+                        companyCode, plantId, languageId, warehouseId, preInboundNo, barcodes).stream()
+                .collect(Collectors.groupingBy(header -> keyV3_1(header.getBarcodeId())));
+        Map<String, List<InventoryV2>> receivingStock = inventoryV2Repository.findReceivingStockV3_1(
+                        companyCode, plantId, languageId, warehouseId, barcodes, PACK_BARCODE).stream()
+                .collect(Collectors.groupingBy(stock -> keyV3_1(stock.getBarcodeId())));
+
+        List<PutAwayLineV2> lines = new ArrayList<>();
+        List<InventoryV2> stockRows = new ArrayList<>();
+        for (PutAwayLineV2 newLine : newLines) {
+            StorageBinV2 bin = lookup.bins.get(keyV3_1(newLine.getConfirmedStorageBin()));
+            if (bin == null) {
+                throw new BadRequestException("Invalid StorageBin --> " + newLine.getConfirmedStorageBin());
+            }
+            PutAwayLineV2 line = buildPutAwayLineV3_1(newLine, findHeaderV3_1(newLine, headers), findStagingLineV3_1(newLine, lookup), lookup);
+            lines.add(line);
+
+            // Null item or manufacturer means "any", as in the original query. Newest row first.
+            Optional<InventoryV2> receiving = receivingStock.getOrDefault(keyV3_1(line.getBarcodeId()), Collections.emptyList()).stream()
+                    .filter(stock -> line.getItemCode() == null || sameV3_1(stock.getItemCode(), line.getItemCode()))
+                    .filter(stock -> line.getManufacturerName() == null || sameV3_1(stock.getManufacturerName(), line.getManufacturerName()))
+                    .findFirst();
+            if (receiving.isPresent()) {
+                stockRows.addAll(inventoryService.buildPutAwayInventoryV3_1(line, receiving.get(), bin,
+                        lookup.itemTypes.get(keyV3_1(line.getItemCode())), lookup.stockTypeText, lookup.loginUserID, lookup.kafkaPlant));
+            } else {
+                log.warn("Barcode {} has no receiving stock, so only the putaway line is saved", line.getBarcodeId());
+            }
+        }
+
+        // A line whose key exists (for example reversed earlier) is updated, as in the original. All others are inserted in one batch.
+        Set<List<Object>> usedKeys = putAwayLineV2Repository.findAllByLineNosV3_1(companyCode, plantId, languageId, warehouseId,
+                refDocNumber, preInboundNo, lineNosV3_1(lines)).stream().map(this::lineKeyV3_1).collect(Collectors.toCollection(HashSet::new));
+        List<PutAwayLineV2> inserts = new ArrayList<>();
+        List<PutAwayLineV2> updates = new ArrayList<>();
+        lines.forEach(line -> (usedKeys.add(lineKeyV3_1(line)) ? inserts : updates).add(line));
+        batchInsertV3_1(PutAwayLineV2.class, inserts);
+        if (!updates.isEmpty()) {
+            log.warn("Order {}: {} putaway lines reuse an existing key and update that row", refDocNumber, updates.size());
+            putAwayLineV2Repository.saveAll(updates);
+            putAwayLineV2Repository.flush();
+        }
+        batchInsertV3_1(InventoryV2.class, stockRows);
+        updateBinsV3_1(lines);
+        updateInboundLinesV3_1(lines, lookup.statusText);
+        return lines.size();
+    }
+
+    private PutAwayLineV2 buildPutAwayLineV3_1(PutAwayLineV2 newLine, PutAwayHeaderV2 header, StagingLineEntityV2 staging, PutAwayLookupV3_1 lookup) {
+        Date now = new Date();
+        PutAwayLineV2 line = new PutAwayLineV2();
+        BeanUtils.copyProperties(newLine, line, CommonUtils.getNullPropertyNames(newLine));
+
+        if (staging != null) {
+            line.setManufacturerFullName(staging.getManufacturerFullName());
+            line.setMiddlewareId(staging.getMiddlewareId());
+            line.setMiddlewareHeaderId(staging.getMiddlewareHeaderId());
+            line.setMiddlewareTable(staging.getMiddlewareTable());
+            line.setPurchaseOrderNumber(staging.getPurchaseOrderNumber());
+            line.setReferenceDocumentType(staging.getReferenceDocumentType());
+            line.setPutAwayUom(staging.getOrderUom());
+            line.setDescription(staging.getItemDescription());
+            line.setCompanyDescription(staging.getCompanyDescription());
+            line.setPlantDescription(staging.getPlantDescription());
+            line.setWarehouseDescription(staging.getWarehouseDescription());
+            line.setSize(staging.getSize());
+            line.setBrand(staging.getBrand());
+            if (lookup.kafkaPlant) {
+                line.setMtoNumber(staging.getMtoNumber() != null ? staging.getMtoNumber() : "0");
+            } else {
+                line.setMtoNumber(staging.getMtoNumber());
+                line.setReferenceField10(staging.getVehicleNumber());
+            }
+        }
+
+        line.setStatusId(20L);
+        line.setStatusDescription(lookup.statusText);
+        line.setDeletionIndicator(0L);
+        line.setCreatedBy(lookup.loginUserID);
+        line.setUpdatedBy(lookup.loginUserID);
+        line.setConfirmedBy(lookup.loginUserID);
+        line.setCreatedOn(now);
+        line.setUpdatedOn(now);
+        line.setConfirmedOn(now);
+
+        if (header != null) {
+            line.setCreatedOn(!lookup.kafkaPlant && header.getUpdatedOn() != null ? header.getUpdatedOn() : header.getCreatedOn());
+            line.setBatchSerialNumber(header.getBatchSerialNumber());
+            line.setPutAwayQuantity(header.getPutAwayQuantity());
+            line.setInboundOrderTypeId(header.getInboundOrderTypeId());
+            line.setStorageSectionId(header.getStorageSectionId());
+            if (line.getLineNo() == null) {
+                line.setLineNo(Long.valueOf(header.getReferenceField9()));
+            }
+            line.setMaterialNo(header.getMaterialNo());
+            line.setPriceSegment(header.getPriceSegment());
+            line.setArticleNo(header.getArticleNo());
+            line.setGender(header.getGender());
+            line.setColor(header.getColor());
+            line.setSize(header.getSize());
+            line.setNoPairs(header.getNoPairs());
+            if (line.getParentProductionOrderNo() == null) {
+                line.setParentProductionOrderNo(header.getParentProductionOrderNo());
+            }
+            if (line.getManufacturerDate() == null) {
+                line.setManufacturerDate(header.getManufacturerDate());
+            }
+            if (line.getExpiryDate() == null) {
+                line.setExpiryDate(header.getExpiryDate());
+            }
+            if (header.getTeamMember1() != null) {
+                line.setTeamMember1(header.getTeamMember1());
+            }
+            if (header.getTeamMember2() != null) {
+                line.setTeamMember2(header.getTeamMember2());
+            }
+            if (header.getTeamMember3() != null) {
+                line.setTeamMember3(header.getTeamMember3());
+            }
+            if (header.getTeamMember4() != null) {
+                line.setTeamMember4(header.getTeamMember4());
+            }
+            if (header.getTeamMember5() != null) {
+                line.setTeamMember5(header.getTeamMember5());
+            }
+        }
+        return line;
+    }
+
+    private PutAwayHeaderV2 findHeaderV3_1(PutAwayLineV2 line, Map<String, List<PutAwayHeaderV2>> headers) {
+        List<PutAwayHeaderV2> found = headers.getOrDefault(keyV3_1(line.getBarcodeId()), Collections.emptyList()).stream()
+                .filter(header -> sameV3_1(header.getPutAwayNumber(), line.getPutAwayNumber()))
+                .filter(header -> line.getLineNo() == null || sameV3_1(header.getReferenceField9(), String.valueOf(line.getLineNo())))
+                .collect(Collectors.toList());
+        if (found.size() > 1) {
+            throw new BadRequestException("More than one putaway header for barcode " + line.getBarcodeId());
+        }
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    private StagingLineEntityV2 findStagingLineV3_1(PutAwayLineV2 line, PutAwayLookupV3_1 lookup) {
+        List<StagingLineEntityV2> found = lookup.stagingLines.stream()
+                .filter(staging -> Objects.equals(staging.getLineNo(), line.getLineNo()))
+                .filter(staging -> sameV3_1(staging.getItemCode(), line.getItemCode()))
+                .filter(staging -> sameV3_1(staging.getManufacturerName(), line.getManufacturerName()))
+                .collect(Collectors.toList());
+        if (found.size() > 1) {
+            throw new BadRequestException("More than one staging line for barcode " + line.getBarcodeId());
+        }
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    private void updateHeadersV3_1(List<PutAwayLineV2> lines) {
+        List<PutAwayLineV2> sorted = new ArrayList<>(lines);
+        sorted.sort(Comparator.comparing(PutAwayLineV2::getBarcodeId));     // same lock order everywhere avoids deadlocks
+        batchV3_1("UPDATE tblputawayheader SET STATUS_ID = 20, REF_FIELD_2 = ? WHERE C_ID = ? AND PLANT_ID = ? AND LANG_ID = ? AND WH_ID = ? AND BARCODE_ID = ?",
+                sorted, line -> new Object[]{line.getConfirmedStorageBin(), line.getCompanyCode(), line.getPlantId(), line.getLanguageId(),
+                        line.getWarehouseId(), line.getBarcodeId()});
+    }
+
+    private void updateBinsV3_1(List<PutAwayLineV2> lines) {
+        PutAwayLineV2 first = lines.get(0);
+        List<String> bins = lines.stream().map(PutAwayLineV2::getConfirmedStorageBin).distinct().sorted().collect(Collectors.toList());
+        batchV3_1("UPDATE tblstoragebin SET STATUS_ID = 1 WHERE C_ID = ? AND PLANT_ID = ? AND LANG_ID = ? AND WH_ID = ? AND ST_BIN = ? "
+                        + "AND IS_DELETED = 0 AND (STATUS_ID IS NULL OR STATUS_ID <> 1)",
+                bins, bin -> new Object[]{first.getCompanyCode(), first.getPlantId(), first.getLanguageId(), first.getWarehouseId(), bin});
+    }
+
+    /** One update per inbound line with the total quantity. A line with a problem is logged and skipped, as in updateInboudLine. */
+    private void updateInboundLinesV3_1(List<PutAwayLineV2> lines, String statusText) {
+        PutAwayLineV2 first = lines.get(0);
+        List<Object[]> updates = new ArrayList<>();
+        Set<PutAwayLineV2> matched = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (Object[] row : inboundLineV2Repository.lockQuantitiesV3_1(first.getCompanyCode(), first.getPlantId(), first.getLanguageId(),
+                first.getWarehouseId(), first.getRefDocNumber(), first.getPreInboundNo(), lineNosV3_1(lines))) {
+            Long lineNo = ((Number) row[0]).longValue();
+            Double orderQty = toDoubleV3_1(row[2]);
+            Double accepted = toDoubleV3_1(row[3]);
+            Double damaged = toDoubleV3_1(row[4]);
+            Double variance = null;
+            PutAwayLineV2 last = null;
+            for (PutAwayLineV2 line : lines) {
+                if (!lineNo.equals(line.getLineNo()) || !sameV3_1((String) row[1], line.getItemCode())) {
+                    continue;
+                }
+                matched.add(line);
+                boolean acceptedType = "A".equalsIgnoreCase(line.getQuantityType());
+                boolean damagedType = "D".equalsIgnoreCase(line.getQuantityType());
+                if (orderQty == null || line.getQuantityType() == null) {
+                    log.error("Inbound line {} of order {} not updated for barcode {}: order quantity or quantity type is missing",
+                            lineNo, first.getRefDocNumber(), line.getBarcodeId());
+                    continue;
+                }
+                if (acceptedType || damagedType) {
+                    double before = acceptedType ? (accepted == null ? 0D : accepted) : (damaged == null ? 0D : damaged);
+                    // A line that is already full stays full
+                    double after = before >= orderQty ? before : before + line.getPutawayConfirmedQty();
+                    if (before < orderQty && after > orderQty) {
+                        log.error("Inbound line {} of order {} not updated for barcode {}: {} is more than the order quantity {}",
+                                lineNo, first.getRefDocNumber(), line.getBarcodeId(), after, orderQty);
+                        continue;
+                    }
+                    if (acceptedType) {
+                        accepted = after;
+                    } else {
+                        damaged = after;
+                    }
+                    variance = orderQty - after;
+                }
+                last = line;
+            }
+            if (last != null) {
+                updates.add(new Object[]{accepted, damaged, variance, last.getBatchSerialNumber(), timestampV3_1(last.getManufacturerDate()),
+                        timestampV3_1(last.getExpiryDate()), statusText, first.getCompanyCode(), first.getPlantId(), first.getLanguageId(),
+                        first.getWarehouseId(), first.getRefDocNumber(), first.getPreInboundNo(), lineNo, row[1]});
+            }
+        }
+        lines.stream().filter(line -> !matched.contains(line)).forEach(line -> log.error("No inbound line {} for barcode {} in order {}",
+                line.getLineNo(), line.getBarcodeId(), line.getRefDocNumber()));
+        batchV3_1("UPDATE tblinboundline SET ACCEPT_QTY = ?, DAMAGE_QTY = ?, VAR_QTY = COALESCE(?, VAR_QTY), STR_NO = ?, MFR_DATE = ?, EXP_DATE = ?, "
+                + "STATUS_ID = 20, STATUS_TEXT = ?, REF_FIELD_2 = 'TRUE' WHERE C_ID = ? AND PLANT_ID = ? AND LANG_ID = ? AND WH_ID = ? "
+                + "AND REF_DOC_NO = ? AND PRE_IB_NO = ? AND IB_LINE_NO = ? AND ITM_CODE = ? AND IS_DELETED = 0", updates, row -> row);
+    }
+
+    /** Sends all rows together instead of one call per row. */
+    private <T> void batchV3_1(String sql, List<T> rows, java.util.function.Function<T, Object[]> values) {
+        if (rows.isEmpty()) {
+            return;
+        }
+        new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.SingleConnectionDataSource(connectionV3_1(), true))
+                .batchUpdate(sql, rows.stream().map(values).collect(Collectors.toList()));
+    }
+
+    private java.sql.Connection connectionV3_1() {
+        return entityManager.unwrap(org.hibernate.engine.spi.SharedSessionContractImplementor.class).connection();
+    }
+
+    /** Inserts with the columns and types of the JPA mapping. Hibernate itself cannot batch tables with an identity key. */
+    private <T> void batchInsertV3_1(Class<T> type, List<T> rows) {
+        if (rows.isEmpty()) {
+            return;
+        }
+        org.hibernate.engine.spi.SharedSessionContractImplementor session =
+                entityManager.unwrap(org.hibernate.engine.spi.SharedSessionContractImplementor.class);
+        org.hibernate.persister.entity.SingleTableEntityPersister mapping =
+                (org.hibernate.persister.entity.SingleTableEntityPersister) session.getFactory().getMetamodel().entityPersister(type);
+        boolean generatedId = mapping.isIdentifierAssignedByInsert();
+
+        List<String> columns = new ArrayList<>();
+        if (!generatedId) {
+            columns.addAll(Arrays.asList(mapping.getIdentifierColumnNames()));
+        }
+        org.hibernate.type.Type[] types = mapping.getPropertyTypes();
+        // Not insertable: Hibernate's internal copy of a composite key
+        int[] properties = java.util.stream.IntStream.range(0, types.length).filter(i -> mapping.getPropertyInsertability()[i]).toArray();
+        for (int i : properties) {
+            columns.addAll(Arrays.asList(mapping.getPropertyColumnNames(i)));
+        }
+        String sql = "INSERT INTO " + mapping.getTableName() + " (" + String.join(", ", columns) + ", " + mapping.getDiscriminatorColumnName()
+                + ") VALUES (" + String.join(", ", Collections.nCopies(columns.size(), "?")) + ", " + mapping.getDiscriminatorSQLValue() + ")";
+        try (java.sql.PreparedStatement statement = connectionV3_1().prepareStatement(sql)) {
+            for (T row : rows) {
+                int index = 1;
+                if (!generatedId) {
+                    mapping.getIdentifierType().nullSafeSet(statement, mapping.getIdentifier(row, session), index, session);
+                    index += mapping.getIdentifierColumnNames().length;
+                }
+                Object[] values = mapping.getPropertyValues(row);
+                for (int i : properties) {
+                    types[i].nullSafeSet(statement, values[i], index, session);
+                    index += mapping.getPropertyColumnNames(i).length;
+                }
+                statement.addBatch();
+            }
+            statement.executeBatch();
+        } catch (java.sql.SQLException e) {
+            throw new org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator("Microsoft SQL Server")
+                    .translate("putaway bulk insert", sql, e);
+        }
+    }
+
+    private void saveFailureV3_1(PutAwayLineV2 line, RuntimeException error) {
+        log.error("Putaway failed for barcode {} in order {}", line.getBarcodeId(), line.getRefDocNumber(), error);
+        PutAwayLineFailure failure = new PutAwayLineFailure();
+        BeanUtils.copyProperties(line, failure);
+        String message = String.valueOf(error.getMessage());
+        failure.setFailureMessage(message.substring(0, Math.min(message.length(), 250)));
+        failure.setStatusId(0L);
+        putAwayLineFailureRepository.save(failure);
+    }
+
+    /** Lock, timeout or connection problems. These say nothing about the barcode, so the order is tried again. */
+    static boolean isTemporaryV3_1(RuntimeException e) {
+        return e instanceof org.springframework.dao.TransientDataAccessException
+                || e instanceof org.springframework.dao.RecoverableDataAccessException
+                || e instanceof org.springframework.dao.DataAccessResourceFailureException
+                || e instanceof org.springframework.transaction.TransactionException;
+    }
+
+    private Map<String, StorageBinV2> findBinsV3_1(List<PutAwayLineV2> lines) {
+        PutAwayLineV2 first = lines.get(0);
+        List<String> names = lines.stream().map(PutAwayLineV2::getConfirmedStorageBin).filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        Map<String, StorageBinV2> bins = new HashMap<>();
+        for (List<String> part : Lists.partition(names, LOOKUP_SIZE_V3_1)) {
+            storageBinV2Repository.findByStorageBinsV3_1(first.getCompanyCode(), first.getPlantId(), first.getLanguageId(), first.getWarehouseId(), part)
+                    .forEach(bin -> bins.put(keyV3_1(bin.getStorageBin()), bin));
+        }
+        return bins;
+    }
+
+    private boolean isKafkaPlantV3_1(String plantId, String warehouseId) {
+        String db = getDataBase(plantId, warehouseId);
+        return "HYD".equalsIgnoreCase(db) || "MDU".equalsIgnoreCase(db);
+    }
+
+    private List<String> barcodesV3_1(List<PutAwayLineV2> lines) {
+        return lines.stream().map(PutAwayLineV2::getBarcodeId).distinct().collect(Collectors.toList());
+    }
+
+    private List<Long> lineNosV3_1(List<PutAwayLineV2> lines) {
+        List<Long> lineNos = lines.stream().map(PutAwayLineV2::getLineNo).filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        return lineNos.isEmpty() ? Collections.singletonList(-1L) : lineNos;
+    }
+
+    private List<Object> lineKeyV3_1(PutAwayLineV2 line) {
+        return Arrays.asList(keyV3_1(line.getGoodsReceiptNo()), keyV3_1(line.getPutAwayNumber()), line.getLineNo(), keyV3_1(line.getItemCode()),
+                keyV3_1(line.getProposedStorageBin()), keyV3_1(line.getConfirmedStorageBin()));
+    }
+
+    /** Same result as DATEDIFF(MINUTE, from, to). */
+    private static String leadTimeMinutesV3_1(Date from, Date to) {
+        return from == null ? null : String.valueOf(Math.floorDiv(to.getTime(), 60000L) - Math.floorDiv(from.getTime(), 60000L));
+    }
+
+    /** SQL Server ignores case and trailing spaces when comparing, so Java has to do the same. */
+    private String keyV3_1(String value) {
+        return value == null ? "" : value.stripTrailing().toUpperCase(Locale.ROOT);
+    }
+
+    private boolean sameV3_1(String a, String b) {
+        return a == null || b == null ? a == b : keyV3_1(a).equals(keyV3_1(b));
+    }
+
+    private static Double toDoubleV3_1(Object value) {
+        return value == null ? null : ((Number) value).doubleValue();
+    }
+
+    private static java.sql.Timestamp timestampV3_1(Date value) {
+        return value == null ? null : new java.sql.Timestamp(value.getTime());
+    }
 }

@@ -842,4 +842,27 @@ public interface StagingLineV2Repository extends JpaRepository<StagingLineEntity
             "pallet_id = :palletId and status_id = 101", nativeQuery = true)
     int stagingUpdateByPallet(@Param("palletId") String palletId,
                       @Param("text") String text);
+
+
+    // ================= Putaway confirm V3.1 (bulk) =================
+
+    @Query("select l from StagingLineEntityV2 l where l.companyCode = :companyCode and l.plantId = :plantId and l.languageId = :languageId and l.warehouseId = :warehouseId "
+            + "and l.refDocNumber = :refDocNumber and l.preInboundNo = :preInboundNo "
+            + "and l.lineNo in (:lineNos) and l.deletionIndicator = 0")
+    List<StagingLineEntityV2> findByLineNosV3_1(
+            @Param("companyCode") String companyCode, @Param("plantId") String plantId,
+            @Param("languageId") String languageId, @Param("warehouseId") String warehouseId,
+            @Param("refDocNumber") String refDocNumber, @Param("preInboundNo") String preInboundNo,
+            @Param("lineNos") List<Long> lineNos);
+
+    /** Item code, item type id, item type text. Same joins as getItemTypeAndDescription, for many items. */
+    @Query(value = "select tbd.itm_code, tc.itm_type_id, tc.itm_typ from tblitemtypeid tc "
+            + "join tblimbasicdata1 tbd on tbd.c_id = tc.c_id and tbd.plant_id = tc.plant_id "
+            + "and tbd.lang_id = tc.lang_id and tbd.wh_id = tc.wh_id and tbd.itm_typ_id = tc.itm_type_id "
+            + "where tbd.itm_code in (:itemCodes) and tbd.c_id = :companyCode and tbd.plant_id = :plantId "
+            + "and tbd.lang_id = :languageId and tbd.wh_id = :warehouseId and tbd.is_deleted = 0", nativeQuery = true)
+    List<Object[]> findItemTypesV3_1(
+            @Param("companyCode") String companyCode, @Param("plantId") String plantId,
+            @Param("languageId") String languageId, @Param("warehouseId") String warehouseId,
+            @Param("itemCodes") List<String> itemCodes);
 }

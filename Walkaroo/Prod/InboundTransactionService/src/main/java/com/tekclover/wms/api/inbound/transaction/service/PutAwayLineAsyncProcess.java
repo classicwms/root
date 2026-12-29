@@ -418,4 +418,36 @@ public class PutAwayLineAsyncProcess extends BaseService {
             e.printStackTrace();
         }
     }
+
+    /**
+     * Putaway confirm V3.1 for all plants. Uses the putaway pool, which queues up to 2000 tasks and never rejects one.
+     * If the database stays unavailable, unsaved barcodes keep their pending header and can be confirmed again.
+     */
+    @Async("asyncExecutorPutAway")
+    public void confirmPutAwayV3_1(List<PutAwayLineV2> putAwayLines, String loginUserID) {
+        int maxAttempts = 3;
+        String refDocNumber = putAwayLines.get(0).getRefDocNumber();
+        try {
+            DataBaseContextHolder.setCurrentDb(baseService.getDataBase(putAwayLines.get(0).getPlantId(), putAwayLines.get(0).getWarehouseId()));
+            for (int attempt = 1; ; attempt++) {
+                try {
+                    putAwayLineService.processPutAwayConfirmV3_1(putAwayLines, loginUserID);
+                    return;
+                } catch (RuntimeException e) {
+                    if (attempt == maxAttempts || !PutAwayLineService.isTemporaryV3_1(e)) {
+                        throw e;
+                    }
+                    log.warn("Putaway confirm V3.1 attempt {} failed for order {}, trying again: {}", attempt, refDocNumber, e.toString());
+                    Thread.sleep(2000L * attempt);
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.error("Putaway confirm V3.1 was interrupted for order {}", refDocNumber);
+        } catch (Exception e) {
+            log.error("Putaway confirm V3.1 failed for order {}. Unsaved barcodes are still pending.", refDocNumber, e);
+        } finally {
+            DataBaseContextHolder.clear();
+        }
+    }
 }

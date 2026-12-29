@@ -5644,4 +5644,21 @@ public interface InventoryV2Repository extends PagingAndSortingRepository<Invent
                                @Param("plantId") String plantId,
                                @Param("warehouseId") String warehouseId,
                                @Param("refDocNo") String refDocNumber);
+
+    // ================= Putaway confirm V3.1 (bulk) =================
+
+    /**
+     * Same result as findInventoryInPutAwayLine for bin class 3 and stock type 1, but for many barcodes and
+     * filtered BEFORE looking for the latest row, so the whole tblinventory history is not grouped.
+     */
+    @Query(value = "select i.* from tblinventory i where i.inv_id in ("
+            + "select max(x.inv_id) from tblinventory x where x.is_deleted = 0 and x.stck_typ_id = 1 "
+            + "and x.c_id = :companyCode and x.plant_id = :plantId and x.lang_id = :languageId and x.wh_id = :warehouseId "
+            + "and x.barcode_id in (:barcodeIds) group by x.itm_code, x.barcode_id, x.st_bin) "
+            + "and i.pack_barcode = :packBarcode and i.bin_cl_id = 3 and i.ref_field_4 > 0 "
+            + "order by i.inv_id desc", nativeQuery = true)
+    List<InventoryV2> findReceivingStockV3_1(
+            @Param("companyCode") String companyCode, @Param("plantId") String plantId,
+            @Param("languageId") String languageId, @Param("warehouseId") String warehouseId,
+            @Param("barcodeIds") List<String> barcodeIds, @Param("packBarcode") String packBarcode);
 }

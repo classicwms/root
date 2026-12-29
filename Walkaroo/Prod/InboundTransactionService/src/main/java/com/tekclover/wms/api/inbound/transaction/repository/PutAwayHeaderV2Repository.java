@@ -782,4 +782,12 @@ int getBarcodeId(
                                         @Param("palletId") String palletId,
                                         @Param("putAwayNumber") String putAwayNumber);
 
+    // ================= Putaway confirm V3.1 (bulk) =================
+
+    @Query("select l from PutAwayHeaderV2 l where l.companyCodeId = :companyCode and l.plantId = :plantId and l.languageId = :languageId and l.warehouseId = :warehouseId "
+            + "and l.preInboundNo = :preInboundNo and l.barcodeId in (:barcodeIds) and l.deletionIndicator = 0")
+    List<PutAwayHeaderV2> findByBarcodesV3_1(
+            @Param("companyCode") String companyCode, @Param("plantId") String plantId,
+            @Param("languageId") String languageId, @Param("warehouseId") String warehouseId,
+            @Param("preInboundNo") String preInboundNo, @Param("barcodeIds") List<String> barcodeIds);
 }

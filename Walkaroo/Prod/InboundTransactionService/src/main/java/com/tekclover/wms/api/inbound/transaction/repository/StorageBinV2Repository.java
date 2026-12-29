@@ -377,4 +377,12 @@ public interface StorageBinV2Repository extends JpaRepository<StorageBinV2, Long
                                   @Param("warehouseId") String warehouseId,
                                   @Param("binclassId") Long binclassId);
 
+    // ================= Putaway confirm V3.1 (bulk) =================
+
+    @Query("select l from StorageBinV2 l where l.companyCodeId = :companyCode and l.plantId = :plantId and l.languageId = :languageId and l.warehouseId = :warehouseId "
+            + "and l.storageBin in (:storageBins) and l.deletionIndicator = 0")
+    List<StorageBinV2> findByStorageBinsV3_1(
+            @Param("companyCode") String companyCode, @Param("plantId") String plantId,
+            @Param("languageId") String languageId, @Param("warehouseId") String warehouseId,
+            @Param("storageBins") List<String> storageBins);
 }

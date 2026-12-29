@@ -410,4 +410,23 @@ public interface PutAwayLineV2Repository extends JpaRepository<PutAwayLineV2, Lo
             @Param("warehouseId") String warehouseId,
             @Param("refDocNumber") String refDocNumber,
             @Param("preInboundNo") String preInboundNo);
+
+
+    // ================= Putaway confirm V3.1 (bulk) =================
+
+    @Query("select l.barcodeId from PutAwayLineV2 l where l.companyCode = :companyCode and l.plantId = :plantId and l.languageId = :languageId and l.warehouseId = :warehouseId "
+            + "and l.refDocNumber = :refDocNumber and l.barcodeId in (:barcodeIds) and l.deletionIndicator = 0")
+    List<String> findConfirmedBarcodesV3_1(
+            @Param("companyCode") String companyCode, @Param("plantId") String plantId,
+            @Param("languageId") String languageId, @Param("warehouseId") String warehouseId,
+            @Param("refDocNumber") String refDocNumber, @Param("barcodeIds") List<String> barcodeIds);
+
+    /** Includes deleted rows: a reversed line still holds its key, so it must be updated instead of inserted. */
+    @Query("select l from PutAwayLineV2 l where l.companyCode = :companyCode and l.plantId = :plantId and l.languageId = :languageId and l.warehouseId = :warehouseId "
+            + "and l.refDocNumber = :refDocNumber and l.preInboundNo = :preInboundNo and l.lineNo in (:lineNos)")
+    List<PutAwayLineV2> findAllByLineNosV3_1(
+            @Param("companyCode") String companyCode, @Param("plantId") String plantId,
+            @Param("languageId") String languageId, @Param("warehouseId") String warehouseId,
+            @Param("refDocNumber") String refDocNumber, @Param("preInboundNo") String preInboundNo,
+            @Param("lineNos") List<Long> lineNos);
 }
