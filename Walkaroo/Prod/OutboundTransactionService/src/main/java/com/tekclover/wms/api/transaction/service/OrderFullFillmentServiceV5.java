@@ -440,7 +440,7 @@ public class OrderFullFillmentServiceV5 extends BaseService {
             double sumOfAllocatedQty = omlList.stream().filter(n -> n.getAllocatedQty() != null)
                     .mapToDouble(OrderManagementLineV2::getAllocatedQty).sum();
             IKeyValuePair caseTolerance = getnoOfCaseTolerance(ctx.companyCodeId, ctx.plantId, ctx.languageId, ctx.warehouseId);
-            String PU_NO = getNextRangeNumber(10L, ctx.companyCodeId, ctx.plantId, ctx.languageId, ctx.warehouseId);
+            String PU_NO = getNextRangeNumberForPickup(10L, ctx.companyCodeId, ctx.plantId, ctx.languageId, ctx.warehouseId);
 
             if (caseTolerance != null) {
                 double totalCases = getQuantity(caseTolerance.getNoOfCase()) + getQuantity(caseTolerance.getPlusTolerance());
@@ -455,7 +455,7 @@ public class OrderFullFillmentServiceV5 extends BaseService {
                     for (int idx = 0; idx < type3.size(); idx++) {
                         if (idx > 0 && idx % perPickList == 0) {
                             // a new number only when a new pick list really starts (the old code also took one extra at the end)
-                            PU_NO = getNextRangeNumber(10L, ctx.companyCodeId, ctx.plantId, ctx.languageId, ctx.warehouseId);
+                            PU_NO = getNextRangeNumberForPickup(10L, ctx.companyCodeId, ctx.plantId, ctx.languageId, ctx.warehouseId);
                         }
                         headers.add(buildPickupHeaderV5(ctx, PU_NO, type3.get(idx), loginUserId));
                     }
