@@ -9,7 +9,7 @@ public class DatabaseConnectionUtil {
     public static Properties getDatabaseConnectionProperties() {
         Properties connProp = new Properties();
         connProp.put("user", "sa");
-        connProp.put("password", "PeNw7BcPqLH3C6p57x6lYx");
+        connProp.put("password", "5xOluTfQ6JYa3E5vvFQX");
         connProp.put("driver", "com.microsoft.sqlserver.jdbc.SQLServerDriver");
         return connProp;
     }
@@ -17,7 +17,7 @@ public class DatabaseConnectionUtil {
 
     // DB CONNECTION
     public static String getJdbcUrl() {
-        return "jdbc:sqlserver://10.10.6.49;databaseName=WMS_ALMPRD";
+        return "jdbc:sqlserver://10.10.10.42;databaseName=WMS_ALMPRD";
     }
 
     //============================================ WMS Walkaroo PROD V3================================

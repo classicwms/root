@@ -38,7 +38,7 @@ public class IBLineService {
         connProp = new Properties();
         connProp.setProperty("driver", "com.microsoft.sqlserver.jdbc.SQLServerDriver");
         connProp.put("user", "sa");
-        connProp.put("password", "PeNw7BcPqLH3C6p57x6lYx");
+        connProp.put("password", "5xOluTfQ6JYa3E5vvFQX");
 
         // Read from SQL Server Table
         inboundLine = readJdbcTable("tblinboundline");
@@ -48,7 +48,7 @@ public class IBLineService {
     }
 
     private Dataset<Row> readJdbcTable(String tableName) {
-        return sparkSession.read().jdbc("jdbc:sqlserver://10.10.6.49;databaseName=WMS_ALMPRD", tableName, connProp);
+        return sparkSession.read().jdbc("jdbc:sqlserver://10.10.10.42;databaseName=WMS_ALMPRD", tableName, connProp);
     }
 
     // FindInboundLine

@@ -540,26 +540,26 @@ public class InboundOrderService extends BaseService {
      * @param stockCount stock_count
      * @throws ParseException parseException
      */
-     public void cycleCountOrderProcess(CycleCountHeader stockCount) throws ParseException {
-
-         try {
-             log.info("Perpetual StockCount CycleCountNo : " + stockCount.getCycleCountNo());
-             PerpetualHeaderEntityV2 perpetualStockCount = perpetualHeaderService.processStockCountReceivedV2(stockCount);
-             if (perpetualStockCount != null) {
-                 // Updating the Processed Status
-                 int cycle = cycleCountHeaderRepository.updateProcessedStatusByCycleCountNo(stockCount.getCycleCountNo(), 10L, new Date());
-                 log.info("CycleCountNo : " + stockCount.getCycleCountNo() + " Processed Status Updated Count : " + cycle);
-             }
-         } catch (Exception e) {
-             e.printStackTrace();
-             log.error("Error on PerpetualStockCount processing : " + e.toString());
-             // Updating the Processed Status
-
-             int cycle = cycleCountHeaderRepository.updateProcessedStatusByCycleCountNo(stockCount.getCycleCountNo(), 100L, new Date());
-             log.info("CycleCountNo : " + stockCount.getCycleCountNo() + " Processed Status Updated Count : " + cycle);
-
-         }
-     }
+//     public void cycleCountOrderProcess(CycleCountHeader stockCount) throws ParseException {
+//
+//         try {
+//             log.info("Perpetual StockCount CycleCountNo : " + stockCount.getCycleCountNo());
+//             PerpetualHeaderEntityV2 perpetualStockCount = perpetualHeaderService.processStockCountReceivedV2(stockCount);
+//             if (perpetualStockCount != null) {
+//                 // Updating the Processed Status
+//                 int cycle = cycleCountHeaderRepository.updateProcessedStatusByCycleCountNo(stockCount.getCycleCountNo(), 10L, new Date());
+//                 log.info("CycleCountNo : " + stockCount.getCycleCountNo() + " Processed Status Updated Count : " + cycle);
+//             }
+//         } catch (Exception e) {
+//             e.printStackTrace();
+//             log.error("Error on PerpetualStockCount processing : " + e.toString());
+//             // Updating the Processed Status
+//
+//             int cycle = cycleCountHeaderRepository.updateProcessedStatusByCycleCountNo(stockCount.getCycleCountNo(), 100L, new Date());
+//             log.info("CycleCountNo : " + stockCount.getCycleCountNo() + " Processed Status Updated Count : " + cycle);
+//
+//         }
+//     }
 
 
 }
