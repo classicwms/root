@@ -84,9 +84,9 @@ public class DataSourceConfig {
     private DataSource wkDataSource() {
         return buildDataSource(
                 "WK",
-                "jdbc:sqlserver://10.10.6.49;databaseName=WMS_WK",
+                "jdbc:sqlserver://10.10.10.42;databaseName=WMS_WK",
                 "sa",
-                "PeNw7BcPqLH3C6p57x6lYx"
+                "5xOluTfQ6JYa3E5vvFQX"
         );
     }
     private DataSource mduDataSource() {
@@ -191,9 +191,9 @@ public class DataSourceConfig {
     private DataSource knpDataSource() {
         return buildDataSource(
                 "KNP",
-                "jdbc:sqlserver://10.10.6.49;databaseName=WMS_KNP",
+                "jdbc:sqlserver://10.10.10.42;databaseName=WMS_KNP",
                 "sa",
-                "PeNw7BcPqLH3C6p57x6lYx"
+                "5xOluTfQ6JYa3E5vvFQX"
         );
     }
 
@@ -234,7 +234,7 @@ public class DataSourceConfig {
         config.setUsername(username);
         config.setPassword(password);
 //        config.setUsername("sa");
-//        config.setPassword("PeNw7BcPqLH3C6p57x6lYx");
+//        config.setPassword("5xOluTfQ6JYa3E5vvFQX");
 
         // SAFE POOL SIZE (PER DB)
         config.setMaximumPoolSize(25); //

@@ -52,9 +52,9 @@ public class DataSourceConfig {
     private DataSource wkDataSource() {
         return buildDataSource(
                 "WK",
-                "jdbc:sqlserver://10.10.6.49;databaseName=WMS_WK",
+                "jdbc:sqlserver://10.10.10.42;databaseName=WMS_WK",
                 "sa",
-                "PeNw7BcPqLH3C6p57x6lYx"
+                "5xOluTfQ6JYa3E5vvFQX"
         );
     }
 
@@ -161,9 +161,9 @@ public class DataSourceConfig {
     private DataSource knpDataSource() {
         return buildDataSource(
                 "KNP",
-                "jdbc:sqlserver://10.10.6.49;databaseName=WMS_KNP",
+                "jdbc:sqlserver://10.10.10.42;databaseName=WMS_KNP",
                 "sa",
-                "PeNw7BcPqLH3C6p57x6lYx"
+                "5xOluTfQ6JYa3E5vvFQX"
         );
     }
 

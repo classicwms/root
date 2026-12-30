@@ -9,6 +9,13 @@
       <change beforePath="$PROJECT_DIR$/../../../Code/Almailem/TransactionService/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Almailem/TransactionService/.idea/gradle.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../../Code/Almailem/TransactionService/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Almailem/TransactionService/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../../Code/Almailem/TransactionService/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Almailem/TransactionService/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../Code/Project/TransactionService/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Project/TransactionService/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../Code/Project/TransactionService/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Project/TransactionService/.idea/gradle.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../Code/Project/TransactionService/.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/EnterpriseSetupService/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/EnterpriseSetupService/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/EnterpriseSetupService/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/EnterpriseSetupService/.idea/gradle.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/EnterpriseSetupService/.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/EnterpriseSetupService/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/EnterpriseSetupService/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/MasterSetupService/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/MasterSetupService/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/TransactionService/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/TransactionService/.idea/compiler.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/TransactionService/.idea/gradle.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/TransactionService/.idea/gradle.xml" afterDir="false" />
@@ -16,8 +23,12 @@
       <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/TransactionService/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Amghara/TransactionService/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/AutoLab/EnterpriseSetupService/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/AutoLab/EnterpriseSetupService/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/AutoLab/MasterSetupService/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/AutoLab/MasterSetupService/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/AutoLab/TransactionService/src/main/java/com/tekclover/wms/api/transaction/service/InboundOrderService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/AutoLab/TransactionService/src/main/java/com/tekclover/wms/api/transaction/service/InboundOrderService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/AutoLab/TransactionService/src/main/java/com/tekclover/wms/api/transaction/service/WarehouseService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/AutoLab/TransactionService/src/main/java/com/tekclover/wms/api/transaction/service/WarehouseService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Fahaheel/TransactionService/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Fahaheel/TransactionService/.idea/compiler.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Fahaheel/TransactionService/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithKafka/Fahaheel/TransactionService/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../Code/Spectro/WithOutKafka/AutoLab/TransactionService/src/main/java/com/tekclover/wms/api/transaction/service/InboundHeaderService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../../../Code/Spectro/WithOutKafka/AutoLab/TransactionService/src/main/java/com/tekclover/wms/api/transaction/service/InboundHeaderService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../InboundTransactionService/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../InboundTransactionService/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -62,25 +73,6 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="5.2002546765236035E-49" />
-      <entry key="MS500" value="3.361602399792345E-10" />
-      <entry key="S2" value="0.007138340360484034" />
-      <entry key="S5" value="0.2097713097849363" />
-      <entry key="S10" value="0.6476437450237306" />
-      <entry key="S30" value="1.3733688528241093" />
-      <entry key="S60" value="1.6573229849143838" />
-      <entry key="M2" value="1.8206154097422018" />
-      <entry key="M5" value="1.9262169343568336" />
-      <entry key="M10" value="1.9627617310910936" />
-      <entry key="M15" value="1.975096790053839" />
-      <entry key="M30" value="1.9875094174067016" />
-      <entry key="H1" value="1.9944731848009243" />
-      <entry key="H2" value="2.1224737831484397" />
-      <entry key="H4" value="3.871694762412444" />
-      <entry key="D1" value="21.73334072696108" />
-      <entry key="W1" value="31.85696999867074" />
-    </decayedCancelled>
-    <decayedSelected>
       <entry key="MS100" value="1.0" />
       <entry key="MS500" value="1.0" />
       <entry key="S2" value="1.0" />
@@ -92,31 +84,50 @@
       <entry key="M5" value="1.0" />
       <entry key="M10" value="1.0" />
       <entry key="M15" value="1.0" />
-      <entry key="M30" value="1.0000000174869832" />
-      <entry key="H1" value="1.0003922494505773" />
-      <entry key="H2" value="1.0691237601806407" />
-      <entry key="H4" value="2.00764737207565" />
-      <entry key="D1" value="11.027812719294738" />
-      <entry key="W1" value="15.96452976808469" />
+      <entry key="M30" value="1.0000000000002305" />
+      <entry key="H1" value="1.0000010975255182" />
+      <entry key="H2" value="1.0033859582267872" />
+      <entry key="H4" value="1.2266928961940688" />
+      <entry key="D1" value="16.885403392844978" />
+      <entry key="W1" value="38.91180465644362" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="8.879081074767064E-217" />
+      <entry key="M5" value="6.5575208751972305E-87" />
+      <entry key="M10" value="1.3641990497326206E-43" />
+      <entry key="M15" value="3.79577252423539E-29" />
+      <entry key="M30" value="1.0632658681969712E-14" />
+      <entry key="H1" value="1.7845554255814895E-7" />
+      <entry key="H2" value="7.478147440674218E-4" />
+      <entry key="H4" value="0.06233666863272009" />
+      <entry key="D1" value="6.500383087459165" />
+      <entry key="W1" value="16.265695140378906" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="4.53646512986267E-6" />
-      <entry key="MS500" value="0.08537751625569585" />
-      <entry key="S2" value="0.5469310490617416" />
-      <entry key="S5" value="0.9825569379281399" />
-      <entry key="S10" value="1.5177619342745903" />
-      <entry key="S30" value="2.323165903045101" />
-      <entry key="S60" value="2.630972984384898" />
-      <entry key="M2" value="2.8070883816880383" />
-      <entry key="M5" value="2.920715930788216" />
-      <entry key="M10" value="2.959995694510146" />
-      <entry key="M15" value="2.9732492752336674" />
-      <entry key="M30" value="2.986583922583655" />
-      <entry key="H1" value="2.9944020208875766" />
-      <entry key="H2" value="3.1913465673985844" />
-      <entry key="H4" value="5.879080967572534" />
-      <entry key="D1" value="32.760879843533225" />
-      <entry key="W1" value="47.82144215815453" />
+      <entry key="MS100" value="5.197120031510545E-4" />
+      <entry key="MS500" value="0.2203700394767925" />
+      <entry key="S2" value="0.6851539050882846" />
+      <entry key="S5" value="0.8596373069471951" />
+      <entry key="S10" value="0.9271662779389656" />
+      <entry key="S30" value="0.9751076025671377" />
+      <entry key="S60" value="0.9874753680812184" />
+      <entry key="M2" value="0.993717951976927" />
+      <entry key="M5" value="0.9974824291638094" />
+      <entry key="M10" value="0.9987404213126698" />
+      <entry key="M15" value="0.9991601044943036" />
+      <entry key="M30" value="0.9995799640322857" />
+      <entry key="H1" value="0.9997912356934157" />
+      <entry key="H2" value="1.0040283369687217" />
+      <entry key="H4" value="1.2889625515719372" />
+      <entry key="D1" value="23.385587587224872" />
+      <entry key="W1" value="55.17743257038356" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
