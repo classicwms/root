@@ -2127,9 +2127,9 @@ public class PreOutboundHeaderService extends BaseService {
                     if (assignPickerPickUpHeader != null) {
                         List<String> userPresentInSelectedLevel = hhtUserList.stream().filter(n -> n.equalsIgnoreCase(assignPickerPickUpHeader.getAssignedPickerId())).collect(Collectors.toList());
                         log.info("userPresentInSelectedLevel: " + userPresentInSelectedLevel);
-                        if(userPresentInSelectedLevel != null && !userPresentInSelectedLevel.isEmpty()) {
-                        log.info("Picker Assigned: " + assignPickerPickUpHeader.getAssignedPickerId());
-                        assignPickerId = assignPickerPickUpHeader.getAssignedPickerId();
+                        if (userPresentInSelectedLevel != null && !userPresentInSelectedLevel.isEmpty()) {
+                            log.info("Picker Assigned: " + assignPickerPickUpHeader.getAssignedPickerId());
+                            assignPickerId = assignPickerPickUpHeader.getAssignedPickerId();
                         }
                     }
 
@@ -2148,20 +2148,20 @@ public class PreOutboundHeaderService extends BaseService {
                             }
                         }
                         outerLoop1:
-                        if(assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
-                            for (String hhtUser : hhtUserList) {
-                                List<PickupHeaderV2> pickupHeaderList = pickupHeaderService.getPickupHeaderAutomationWithOutStatusIdV2(companyCodeId, plantId, languageId, warehouseId, hhtUser);
-                                log.info("pickUpHeader: " + pickupHeaderList.size());
-                                if (pickupHeaderList == null || pickupHeaderList.isEmpty()) {
-                                    assignPickerList.add(hhtUser);
-                                    if (assignPickerList.size() > 0) {
-                                        break outerLoop1;
-                                    }
-                                }
-                            }
-                        }
+//                        if(assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
+//                            for (String hhtUser : hhtUserList) {
+//                                List<PickupHeaderV2> pickupHeaderList = pickupHeaderService.getPickupHeaderAutomationWithOutStatusIdV2(companyCodeId, plantId, languageId, warehouseId, hhtUser);
+//                                log.info("pickUpHeader: " + pickupHeaderList.size());
+//                                if (pickupHeaderList == null || pickupHeaderList.isEmpty()) {
+//                                    assignPickerList.add(hhtUser);
+//                                    if (assignPickerList.size() > 0) {
+//                                        break outerLoop1;
+//                                    }
+//                                }
+//                            }
+//                        }
                         outerLoop3:
-                        if(assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
+                        if (assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
                             for (String hhtUser : hhtUserList) {
                                 List<PickupHeaderV2> pickupHeaderList = pickupHeaderService.getPickupHeaderAutomation(companyCodeId, plantId, languageId, warehouseId, hhtUser, 50L);
                                 List<PickupHeaderV2> pickupHeader48List = pickupHeaderService.getPickupHeaderAutomation(companyCodeId, plantId, languageId, warehouseId, hhtUser, 48L);
@@ -2179,19 +2179,19 @@ public class PreOutboundHeaderService extends BaseService {
                         if (assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
 
                             List<String> pickerCountList_50 = pickupHeaderV2Repository
-                                            .getPickUpheader50AssignPickerList(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 50L, dates[0], dates[1]);
+                                    .getPickUpheader50AssignPickerList(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 50L, dates[0], dates[1]);
                             Set<String> pickerCountList_50_filtered = pickerCountList_50.stream().collect(Collectors.toSet());
                             log.info("assigned Picker status_50L: " + pickerCountList_50);
                             log.info("assigned Picker status_50L_filtered: " + pickerCountList_50_filtered);
-                            if(pickerCountList_50_filtered != null && !pickerCountList_50_filtered.isEmpty()){
-                                for(String dbAssignpickerId : pickerCountList_50_filtered) {
+                            if (pickerCountList_50_filtered != null && !pickerCountList_50_filtered.isEmpty()) {
+                                for (String dbAssignpickerId : pickerCountList_50_filtered) {
                                     List<String> pickerCountList_48 = pickupHeaderV2Repository
                                             .getPickUpheaderAssignPickerListNew(companyCodeId, plantId, languageId, warehouseId, dbAssignpickerId, LEVEL_ID, 48L, dates[0], dates[1]);
                                     if (pickerCountList_48 == null || pickerCountList_48.isEmpty()) {
                                         IKeyValuePair pickupHeaderPickerByCount = pickupHeaderV2Repository.getAssignPickerNew(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 50L, dates[0], dates[1]);
                                         if (pickupHeaderPickerByCount != null) {
                                             boolean isPickerSame = dbAssignpickerId.equalsIgnoreCase(pickupHeaderPickerByCount.getAssignPicker());
-                                            if(isPickerSame) {
+                                            if (isPickerSame) {
                                                 assignPickerList.add(dbAssignpickerId);
                                                 log.info("assigned Picker: " + assignPickerList.get(0));
                                                 if (assignPickerList.size() > 0) {
@@ -2203,24 +2203,35 @@ public class PreOutboundHeaderService extends BaseService {
                                 }
                             }
 
-                            List<String> pickerCountList = pickupHeaderV2Repository
-                                            .getPickUpheaderAssignPickerList(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 48L, dates[0], dates[1]);
-                            log.info("assigned Picker status_48L: " + pickerCountList);
-                            if(pickerCountList != null && !pickerCountList.isEmpty()){
-                                assignPickerList.add(pickerCountList.get(0));
-                                log.info("assigned Picker: " + assignPickerList.get(0));
-                                if (assignPickerList.size() > 0) {
-                                    break outerLoop;
-                                }
+//                            List<String> pickerCountList = pickupHeaderV2Repository
+//                                            .getPickUpheaderAssignPickerList(companyCodeId, plantId, languageId, warehouseId, hhtUserList, LEVEL_ID, 48L, dates[0], dates[1]);
+//                            log.info("assigned Picker status_48L: " + pickerCountList);
+//                            if(pickerCountList != null && !pickerCountList.isEmpty()){
+//                                assignPickerList.add(pickerCountList.get(0));
+//                                log.info("assigned Picker: " + assignPickerList.get(0));
+//                                if (assignPickerList.size() > 0) {
+//                                    break outerLoop;
+//                                }
+//                            }
+
+                            String pickerIds = String.join(",", hhtUserList);
+                            log.info("48 Status Id Checking User Input's" + hhtUserList);
+                            IKeyValuePair pickerCountList = pickupHeaderV2Repository.findByAssignPickerId(companyCodeId, plantId, languageId, warehouseId, pickerIds, LEVEL_ID, 48L, dates[0], dates[1]);
+
+                            if (pickerCountList != null && pickerCountList.getAssignPicker() != null) {
+                                assignPickerId = pickerCountList.getAssignPicker();
+                                log.info("AssignPickerId from pickupHeader min count of picker " + assignPickerId);
                             }
                         }
-                        if (assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
-                            assignPickerList.add(hhtUserList.get(0));
-                        }
-                        if(assignPickerList != null && !assignPickerList.isEmpty()) {
+                        if (assignPickerId == null) {
+                            if (assignPickerList == null || assignPickerList.isEmpty() || assignPickerList.size() == 0) {
+                                assignPickerList.add(hhtUserList.get(0));
+                            }
+                            if (assignPickerList != null && !assignPickerList.isEmpty()) {
                                 assignPickerId = assignPickerList.get(0);
+                            }
+                            log.info("assignPickerId: " + assignPickerId);
                         }
-                        log.info("assignPickerId: " + assignPickerId);
                     }
                 }
             }
