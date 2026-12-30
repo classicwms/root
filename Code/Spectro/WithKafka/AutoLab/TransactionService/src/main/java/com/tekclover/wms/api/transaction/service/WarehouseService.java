@@ -1880,7 +1880,7 @@ public class WarehouseService extends BaseService {
 	// Perpetual
 	private CycleCountHeader savePerpetual(Perpetual perpetual) {
 		try {
-			PerpetualHeaderV1 perpetualHeaderV1 = perpetual.getPerpetualHeaderV1();F
+			PerpetualHeaderV1 perpetualHeaderV1 = perpetual.getPerpetualHeaderV1();
 			List<PerpetualLineV1> perpetualLineV1List = perpetual.getPerpetualLineV1();
 			CycleCountHeader apiHeader = new CycleCountHeader();
 			apiHeader.setCompanyCode(perpetualHeaderV1.getCompanyCode());
