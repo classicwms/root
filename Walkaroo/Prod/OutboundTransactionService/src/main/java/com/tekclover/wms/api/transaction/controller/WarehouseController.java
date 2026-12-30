@@ -861,9 +861,7 @@ public class WarehouseController extends  BaseService {
 			List<OutboundHeaderV2> outboundHeaderV2 = null;
 //			List<OutboundHeaderV2> outboundHeaderV2 = orderFulfillmentService.sapOutboundOrderFullfillment(obIntegrationHeaderV2List);
 			if(currentDB.equalsIgnoreCase("HYD") ||
-					currentDB.equalsIgnoreCase("CHN") ||
-					currentDB.equalsIgnoreCase("CTC") || currentDB.equalsIgnoreCase("CMP") ||
-					currentDB.equalsIgnoreCase("CCL") ) {
+					currentDB.equalsIgnoreCase("CHN") ) {
 				log.info("OrderFullfillmentV5 Warehouse Order fullfillment Started ");
 				 outboundHeaderV2 = orderFullFillmentServiceV5.sapOutboundOrderFullfillmentV5(obIntegrationHeaderV2List);
 				log.info("OrderFullfillmentV5 Warehouse Order fullfillment Completed ");
