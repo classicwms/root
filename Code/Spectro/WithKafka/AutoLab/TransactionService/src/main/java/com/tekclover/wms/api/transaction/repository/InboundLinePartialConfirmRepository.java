@@ -35,5 +35,10 @@ public interface InboundLinePartialConfirmRepository extends JpaRepository<Inbou
 
 	public InboundLinePartialConfirm findByCompanyCodeAndPlantIdAndWarehouseIdAndRefDocNumberAndPreInboundNoAndLineNoAndItemCode (String companyCode, 
 			String plantId, String warehouseId, String refDocNumber, String preInboundNo, Long lineNo, String itemCode);
+
+	@Modifying(clearAutomatically = true)
+	@Query("UPDATE InboundLinePartialConfirm ib SET ib.isExecuted = 5 "
+			+ "WHERE ib.statusId = 24 AND ib.isExecuted = 0 AND ib.acceptedQty <> 0")
+	int claimAll();
 }
 

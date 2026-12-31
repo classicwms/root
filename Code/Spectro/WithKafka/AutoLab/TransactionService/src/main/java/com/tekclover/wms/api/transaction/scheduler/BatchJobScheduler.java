@@ -32,18 +32,24 @@ public class BatchJobScheduler {
         CompletableFuture<WarehouseApiResponse> inboundFailedOrder = scheduleAsyncService.processInboundFailedOrder();
     }
 
-    @Scheduled(fixedDelay = 9000)
+    @Scheduled(fixedDelay = 10000)
     public void grLineSchedule() {
         log.info("GrLine Schedule Started--------");
-        grLineService.schedulePostGRLineProcessV2();
+        scheduleAsyncService.grLineCreation();
         log.info("GrLine Schedule Completed--------");
     }
 
-    @Scheduled(fixedDelay = 15000)
+    @Scheduled(fixedDelay = 15000) // InboundLine partial Confirm
     private void scheduleInboundLinePartialConfirmation() {
         log.info("Partial Inbound Confirm Schedule Started ----------> ");
         scheduleAsyncService.inboundPartialConfirm();
         log.info("Partial Inbound Confirm Schedule Completed ----------> ");
+    }
 
+    @Scheduled(fixedDelay = 10000)
+    private void scheduleInPickupLineCreation() {
+        log.info("PickupLine Creation In Schedule Started ------------------>");
+        scheduleAsyncService.pickupLineConfirmProcess();
+        log.info("PickupLine Creation In Schedule Completed ------------------>");
     }
 }

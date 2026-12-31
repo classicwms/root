@@ -1824,58 +1824,107 @@ public class InboundHeaderService extends BaseService {
 	 * 
 	 */
 //	@Scheduled(fixedDelay = 15000)
-	public void scheduleInboundLinePartialConfirmation() {
-		log.info("-----scheduleInboundLinePartialConfirmation--1-->: ");
-        List<InboundLinePartialConfirm> inboundLinePartialConfirmList = inboundLinePartialConfirmRepository
-                .findByStatusIdAndIsExecutedAndAcceptedQtyNot(24L, 0L, 0D);
-        log.info("-----scheduleInboundLinePartialConfirmation--2-->: " + inboundLinePartialConfirmList);
+//	public void scheduleInboundLinePartialConfirmation() {
+//		log.info("-----scheduleInboundLinePartialConfirmation--1-->: ");
+//        List<InboundLinePartialConfirm> inboundLinePartialConfirmList = inboundLinePartialConfirmRepository
+//                .findByStatusIdAndIsExecutedAndAcceptedQtyNot(24L, 0L, 0D);
+//        log.info("-----scheduleInboundLinePartialConfirmation--2-->: " + inboundLinePartialConfirmList);
+//
+//		inboundLinePartialConfirmList.stream().forEach(inboundLine -> {
+//			log.info("-----scheduleInboundLinePartialConfirmation---->: " + inboundLine);
+//			String updatedBy = inboundLine.getUpdatedBy();
+//			if (inboundLine.getUpdatedBy() == null) {
+//				updatedBy = inboundLine.getCreatedBy();
+//			}
+//
+//			List<PutAwayLineV2> putAwayLineList = putAwayLineService.getPutAwayLineForInboundConfirmV2(
+//					inboundLine.getCompanyCode(), inboundLine.getPlantId(), inboundLine.getLanguageId(),
+//					inboundLine.getWarehouseId(), inboundLine.getRefDocNumber(), inboundLine.getItemCode(),
+//					inboundLine.getManufacturerName(), inboundLine.getLineNo(), inboundLine.getPreInboundNo());
+//			log.info("PutawayLine List: " + putAwayLineList.size());
+//
+//			if (putAwayLineList != null) {
+//				putAwayLineList.stream().forEach(putAwayLine -> {
+//					try {
+//						boolean createdInventory = createInventoryNonCBMV2(putAwayLine);
+//						log.info("----createdInventory-------flag---> : " + createdInventory);
+//						if (createdInventory) {
+//							inboundLinePartialConfirmRepository.updateInboundLinePartialConfirmExecutedStatus(
+//									inboundLine.getLanguageId(), inboundLine.getPlantId(), inboundLine.getCompanyCode(),
+//									inboundLine.getWarehouseId(), inboundLine.getPreInboundNo(),
+//									inboundLine.getRefDocNumber(), inboundLine.getLineNo(), 1L);
+//						}
+//					} catch (Exception e) {
+//						e.printStackTrace();
+//					}
+//				});
+//			}
+//
+//            if(putAwayLineList.isEmpty()) {
+//                log.info("PutAwayLine is Empty & Updated IsExecuted ------------------- 1");
+//                inboundLinePartialConfirmRepository.updateInboundLinePartialConfirmExecutedStatus(
+//                        inboundLine.getLanguageId(), inboundLine.getPlantId(), inboundLine.getCompanyCode(),
+//                        inboundLine.getWarehouseId(), inboundLine.getPreInboundNo(),
+//                        inboundLine.getRefDocNumber(), inboundLine.getLineNo(), 1L);
+//            }
+//
+//			statusDescription = stagingLineV2Repository.getStatusDescription(24L, inboundLine.getLanguageId());
+//			putAwayLineV2Repository.updatePutAwayLineStatusUpdateInboundConfirm(inboundLine.getCompanyCode(),
+//					inboundLine.getPlantId(), inboundLine.getLanguageId(), inboundLine.getWarehouseId(),
+//					inboundLine.getRefDocNumber(), inboundLine.getPreInboundNo(), 24L, statusDescription);
+//			log.info("-----updateInboundHeaderPartialConfirmNewV2----putAwayLine-updated----");
+//		});
+//	}
 
-		inboundLinePartialConfirmList.stream().forEach(inboundLine -> {
-			log.info("-----scheduleInboundLinePartialConfirmation---->: " + inboundLine);
-			String updatedBy = inboundLine.getUpdatedBy();
-			if (inboundLine.getUpdatedBy() == null) {
-				updatedBy = inboundLine.getCreatedBy();
-			}
+    // bharathi 31-12-2026
+    public void scheduleInboundLinePartialConfirmationV2(List<InboundLinePartialConfirm> inboundLinePartialConfirmList) {
 
-			List<PutAwayLineV2> putAwayLineList = putAwayLineService.getPutAwayLineForInboundConfirmV2(
-					inboundLine.getCompanyCode(), inboundLine.getPlantId(), inboundLine.getLanguageId(),
-					inboundLine.getWarehouseId(), inboundLine.getRefDocNumber(), inboundLine.getItemCode(),
-					inboundLine.getManufacturerName(), inboundLine.getLineNo(), inboundLine.getPreInboundNo());
-			log.info("PutawayLine List: " + putAwayLineList.size());
+        log.info("-----scheduleInboundLinePartialConfirmation--3-->: " + inboundLinePartialConfirmList);
+        inboundLinePartialConfirmList.stream().forEach(inboundLine -> {
+            log.info("-----scheduleInboundLinePartialConfirmation---->: " + inboundLine);
+            String updatedBy = inboundLine.getUpdatedBy();
+            if (inboundLine.getUpdatedBy() == null) {
+                updatedBy = inboundLine.getCreatedBy();
+            }
 
-			if (putAwayLineList != null) {
-				putAwayLineList.stream().forEach(putAwayLine -> {
-					try {
-						boolean createdInventory = createInventoryNonCBMV2(putAwayLine);
-						log.info("----createdInventory-------flag---> : " + createdInventory);
-						if (createdInventory) {
-							inboundLinePartialConfirmRepository.updateInboundLinePartialConfirmExecutedStatus(
-									inboundLine.getLanguageId(), inboundLine.getPlantId(), inboundLine.getCompanyCode(),
-									inboundLine.getWarehouseId(), inboundLine.getPreInboundNo(),
-									inboundLine.getRefDocNumber(), inboundLine.getLineNo(), 1L);
-						}
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-				});
-			}
-			
+            List<PutAwayLineV2> putAwayLineList = putAwayLineService.getPutAwayLineForInboundConfirmV2(
+                    inboundLine.getCompanyCode(), inboundLine.getPlantId(), inboundLine.getLanguageId(),
+                    inboundLine.getWarehouseId(), inboundLine.getRefDocNumber(), inboundLine.getItemCode(),
+                    inboundLine.getManufacturerName(), inboundLine.getLineNo(), inboundLine.getPreInboundNo());
+            log.info("PutawayLine List: " + putAwayLineList.size());
+
+            if (putAwayLineList != null) {
+                putAwayLineList.stream().forEach(putAwayLine -> {
+                    try {
+                        boolean createdInventory = createInventoryNonCBMV2(putAwayLine);
+                        log.info("----createdInventory-------flag---> : " + createdInventory);
+                        if (createdInventory) {
+                            inboundLinePartialConfirmRepository.updateInboundLinePartialConfirmExecutedStatus(
+                                    inboundLine.getLanguageId(), inboundLine.getPlantId(), inboundLine.getCompanyCode(),
+                                    inboundLine.getWarehouseId(), inboundLine.getPreInboundNo(),
+                                    inboundLine.getRefDocNumber(), inboundLine.getLineNo(), 10L);
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                });
+            }
+
             if(putAwayLineList.isEmpty()) {
                 log.info("PutAwayLine is Empty & Updated IsExecuted ------------------- 1");
                 inboundLinePartialConfirmRepository.updateInboundLinePartialConfirmExecutedStatus(
                         inboundLine.getLanguageId(), inboundLine.getPlantId(), inboundLine.getCompanyCode(),
                         inboundLine.getWarehouseId(), inboundLine.getPreInboundNo(),
-                        inboundLine.getRefDocNumber(), inboundLine.getLineNo(), 1L);
+                        inboundLine.getRefDocNumber(), inboundLine.getLineNo(), 10L);
             }
 
-			statusDescription = stagingLineV2Repository.getStatusDescription(24L, inboundLine.getLanguageId());
-			putAwayLineV2Repository.updatePutAwayLineStatusUpdateInboundConfirm(inboundLine.getCompanyCode(),
-					inboundLine.getPlantId(), inboundLine.getLanguageId(), inboundLine.getWarehouseId(),
-					inboundLine.getRefDocNumber(), inboundLine.getPreInboundNo(), 24L, statusDescription);
-			log.info("-----updateInboundHeaderPartialConfirmNewV2----putAwayLine-updated----");
-		});
-	}
-
+            statusDescription = stagingLineV2Repository.getStatusDescription(24L, inboundLine.getLanguageId());
+            putAwayLineV2Repository.updatePutAwayLineStatusUpdateInboundConfirm(inboundLine.getCompanyCode(),
+                    inboundLine.getPlantId(), inboundLine.getLanguageId(), inboundLine.getWarehouseId(),
+                    inboundLine.getRefDocNumber(), inboundLine.getPreInboundNo(), 24L, statusDescription);
+            log.info("-----updateInboundHeaderPartialConfirmNewV2----putAwayLine-updated----");
+        });
+    }
 	/**
      * @param putAwayLine
      * @return

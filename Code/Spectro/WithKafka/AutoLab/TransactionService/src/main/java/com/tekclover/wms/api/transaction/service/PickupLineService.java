@@ -2354,10 +2354,10 @@ public class PickupLineService extends BaseService {
   /**
    * 
    */
-  	@Scheduled(fixedDelay = 10000)
-	private void schedulePostPickupLineProcessV2() {
+//  	@Scheduled(fixedDelay = 10000)
+	public void schedulePostPickupLineProcessV2(PickupLineV2 dbPickupLine) {
         log.info("Create QualityHeader/pickupline Inventory confirm Schedule Initiated : " + new Date());
-        PickupLineV2 dbPickupLine = getPickUpLineV2();
+//        PickupLineV2 dbPickupLine = getPickUpLineV2();
         if (dbPickupLine != null) {
             String companyCode = dbPickupLine.getCompanyCodeId();
             String plantId = dbPickupLine.getPlantId();

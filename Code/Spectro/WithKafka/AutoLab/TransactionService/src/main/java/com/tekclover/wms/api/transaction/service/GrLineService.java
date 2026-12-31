@@ -1845,15 +1845,15 @@ public class GrLineService extends BaseService {
 	 * 
 	 */
 //    @Scheduled(fixedDelay = 9000)
-    public void schedulePostGRLineProcessV2() {
+    public void schedulePostGRLineProcessV2(List<GrLineV2> lines) {
 		log.info("Create PutawayHeader Schedule Initiated : " + new Date());
-        int claimed = grLineV2Repository.claimGrLines();
-        if (claimed == 0) {
-            log.info("No records to process");
-            return;
-        }
-        log.info("Claimed {} records", claimed);
-        List<GrLineV2> lines = grLineV2Repository.findClaimedGrLines();
+//        int claimed = grLineV2Repository.claimGrLines();
+//        if (claimed == 0) {
+//            log.info("No records to process");
+//            return;
+//        }
+//        log.info("Claimed {} records", claimed);
+//        List<GrLineV2> lines = grLineV2Repository.findClaimedGrLines();
 //		List<GrLineV2> createdGRLines = getGrLineV2List();
 			for(GrLineV2 lineV2 : lines) {
 					String companyCode = lineV2.getCompanyCode();
